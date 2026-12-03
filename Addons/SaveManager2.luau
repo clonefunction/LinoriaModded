@@ -158,9 +158,7 @@ do
 		end;
 		
 		local File = self["Folder"] .. "/Configs/" .. Name .. ".json";
-		if not (isfile(File)) then
-			return false, "Invalid file.";
-		elseif (Community) then
+		if (Community) then
 			if (Community == "Dashood") then
 				local Index = self["DashoodCommunity"][Name];
 				if not (Index) then
@@ -170,7 +168,10 @@ do
 
 				File = Name;
 			end;
+		elseif not (isfile(File)) then
+			return false, "Invalid file.";
 		end;
+
 
 		if (isfile(File)) then
 			File = readfile(File);
