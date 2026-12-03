@@ -164,17 +164,22 @@ do
 			if (Community == "Dashood") then
 				local Index = self["DashoodCommunity"][Name];
 				if not (Index) then
+					print(Index);
 					return false, "Invalid file.";
 				end;
 
-				File = Index;
+				File = Name;
 			end;
 		end;
 
 		if (isfile(File)) then
 			File = readfile(File);
 		else
-			local Index = self["DashoodCommunity"][File];
+			local Index = self["DashoodCommunity"][Name];
+			if not (Index) then
+				return false, "Invalid file.";
+			end;
+			
 			File = Index[2];
 		end;
 
@@ -429,6 +434,7 @@ do
 				local Success, Err = self:Load(Name, true);
 				if not (Success) then
 					self["Library"]:Notify(Err, 5);
+					return;
 				end;
 
 
