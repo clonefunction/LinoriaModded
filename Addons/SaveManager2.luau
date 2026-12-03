@@ -173,7 +173,7 @@ do
 		if (isfile(File)) then
 			File = readfile(File);
 		else
-			local Index = self["DashoodCommunity"][Index];
+			local Index = self["DashoodCommunity"][File];
 			File = Index[2];
 		end;
 
