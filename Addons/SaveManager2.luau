@@ -85,9 +85,10 @@ do
 			end;
 		};
 	};
+
 	SaveManager["DashoodCommunity"] = {
-		["Makewritable's winter rage"] = {1, loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/DashoodConfigs/Makewritable's%20winter%20rage"))()};
-	}
+		["Makewritable's winter rage"] = {1, game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/DashoodConfigs/Winter%20rage")};
+	};
 
 
 
