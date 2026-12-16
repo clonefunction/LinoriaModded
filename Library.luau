@@ -3459,13 +3459,13 @@ do
             end;
 		end);
 
-		--[[local ContextMenu = Library:AddContextMenu(DropdownOuter);
+		local ContextMenu = Library:AddContextMenu(DropdownOuter);
 		if (Info["FlagCopying"]) then
 			ContextMenu:AddOption("Copy flag", function()
 				setclipboard(Idx);
 				Library:Notify("Copied flag to clipboard!", 5);
 			end);
-		end;]]
+		end;
 
 
 		Dropdown:BuildDropdownList();
