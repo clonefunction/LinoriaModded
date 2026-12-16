@@ -2665,6 +2665,8 @@ do
 		return Toggle;
 	end;
 
+
+
 	function Funcs:AddSlider(Idx, Info, SliderParent)
 		assert(Info.Default, 'AddSlider: Missing default value.');
 		assert(Info.Text, 'AddSlider: Missing slider text.');
@@ -2672,7 +2674,7 @@ do
 		assert(Info.Max, 'AddSlider: Missing maximum value.');
 		assert(Info.Rounding, 'AddSlider: Missing rounding value.');
 
-		local Blanks = { };
+		local Blanks = {};
 		local Slider = {
 			Value = Info.Default;
 			Min = Info.Min;
@@ -2693,7 +2695,7 @@ do
 		if not Info.Compact then
 			local label = Library:CreateLabel({
 				Size = UDim2.new(1, 0, 0, 10);
-				Position = SliderParent and UDim2.new(1,4,0,-12) or UDim2.new();
+				Position = SliderParent and UDim2.new(1, 4, 0, -12) or UDim2.new();
 				TextSize = 14;
 				Text = Info.Text;
 				TextXAlignment = Enum.TextXAlignment.Left;
@@ -2701,22 +2703,62 @@ do
 				ZIndex = 5;
 				Parent = Container;
 			});
-			table.insert(Blanks, label);
-			table.insert(Blanks, Groupbox:AddBlank(3));
+
+			table.insert(Blanks, Groupbox:AddBlank(3, Slider.Visible))
 		end;
 
-		local SliderOuter = Library:CreateInstance('Frame', {
-			BackgroundColor3 = Color3.new(0, 0, 0);
-			BorderColor3 = Color3.new(0, 0, 0);
-			Size = UDim2.new(1,0,0,13);
+		local Holder = (SliderParent and SliderParent["HolderFrame"]) or (Library:CreateInstance("Frame", {
+			["BackgroundTransparency"] = 1,
+			["Size"] = UDim2["new"](1, -6, 0, 13),
+			["ZIndex"] = 5,
+			["Parent"] = Container,
+		}));
+
+		Slider["HolderFrame"] = Holder;
+
+		local Layout = (SliderParent and SliderParent["Layout"]) or (Library:CreateInstance("UIGridLayout", {
+			["CellSize"] = UDim2["fromScale"](1, 1),
+			["CellPadding"] = UDim2.new(0, 6, 0, 0),
+			["FillDirection"] = Enum.FillDirection.Vertical,
+			["SortOrder"] = Enum.SortOrder.LayoutOrder,
+			["Parent"] = Holder
+		}));
+
+		Slider["Layout"] = Layout;
+
+		local Frame = Library:CreateInstance('Frame', {
+			BackgroundTransparency = 1;
+			Size = UDim2.new(1, 0, 1, 0);
 			ZIndex = 5;
-			Parent = Container;
+			Parent = Holder;
 		});
 
-		Slider.Outer = SliderOuter;
+		Slider.Frame = Frame;
+
+		local Count = rawlen(Holder:GetChildren()) - 1;
+
+		if (Count > 1) then
+			local Mult = 6 * (Count - 1) / Count;
+			local X = (Count % 2 == 1 and 7) or (6);
+
+			Layout["CellPadding"] = UDim2["new"](0, X, 0, 0);
+			Layout["CellSize"] = UDim2["new"](1 / Count, -Mult, 1, 0);
+		end;
+
+		local SliderOuter = Library:CreateInstance("Frame", {
+			["BackgroundColor3"] = Color3["new"](0, 0, 0),
+			["BorderColor3"] = Color3["new"](0, 0, 0),
+			["Position"] = UDim2["fromScale"](0, 0),
+			["Size"] = UDim2["new"](1, 0, 1, 0),
+			["ZIndex"] = 5,
+			["Parent"] = Frame
+		});
+
 		Library:CreateConnection(SliderOuter:GetPropertyChangedSignal("AbsoluteSize"), function()
-            Slider["MaxSize"] = SliderOuter["AbsoluteSize"]["X"] - 2;
-        end);
+			Slider["MaxSize"] = SliderOuter["AbsoluteSize"]["X"] - 2;
+		end);
+
+		Slider["Outer"] = SliderOuter;
 
 		Library:AddToRegistry(SliderOuter, {
 			BorderColor3 = 'Black';
@@ -2959,38 +3001,6 @@ do
 
 		Slider:Display();
 
-		local size = get_count();
-		local get_slider = function(count)
-			local slider = Slider;
-			for i=1,count-1 do
-				slider = slider.Parent;
-			end;
-			return slider;
-		end;
-
-		local wanted_size = (Groupbox.Container.AbsoluteSize.X) / size;
-		wanted_size += size - 2;
-
-		local n_size = math.round(wanted_size);
-
-		for i = size, 1, -1 do
-			local slider = get_slider(i);
-			slider.Outer.Size = UDim2.new(0, n_size - 3, 0, 13)
-			slider.Outer.Position = UDim2.new(1, 2, 0, 0);
-			slider.MaxSize = slider.Outer.AbsoluteSize.X - 2;
-
-			slider:Display();
-		end;
-
-		if (n_size ~= wanted_size) then -- jank fix..
-			local slider = get_slider(1);
-			slider.Outer.Size = UDim2.new(0, n_size - (size + 1), 0, 13)
-			slider.Outer.Position = UDim2.new(1, 2, 0, 0);
-			slider.MaxSize = slider.Outer.AbsoluteSize.X - 2;
-
-			slider:Display();
-		end;
-
 		if (not SliderParent) then
 			table.insert(Blanks, Groupbox:AddBlank(Info.BlankSize or 6));
 			Groupbox:Resize();
@@ -2999,6 +3009,8 @@ do
 
 		return Slider;
 	end;
+
+
 
 	function Funcs:AddDropdown(Idx, Info)
 		if Info.SpecialType == 'Player' then
@@ -3140,7 +3152,8 @@ do
 		RecalculateListPosition();
 		RecalculateListSize();
 
-		DropdownOuter:GetPropertyChangedSignal('AbsolutePosition'):Connect(RecalculateListPosition);
+		DropdownOuter:GetPropertyChangedSignal("AbsolutePosition"):Connect(RecalculateListPosition);
+		DropdownOuter:GetPropertyChangedSignal("AbsoluteSize"):Connect(RecalculateListSize)
 
 		local ListInner = Library:CreateInstance('Frame', {
 			BackgroundColor3 = Library.MainColor;
@@ -3430,7 +3443,14 @@ do
             end;
 		end);
 
-		local contextmenu = Library:AddContextMenu(DropdownOuter);
+		local ContextMenu = Library:AddContextMenu(SliderInner);
+		if (Info["FlagCopying"]) then
+			ContextMenu:AddOption("Copy flag", function()
+				setclipboard(Idx);
+				Library:Notify("Copied flag to clipboard!", 5);
+			end);
+		end;
+
 
 		Dropdown:BuildDropdownList();
 		Dropdown:Display();
