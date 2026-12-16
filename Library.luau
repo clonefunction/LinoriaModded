@@ -1252,15 +1252,12 @@ do
 			ContextMenu:Hide();
 		end)
 
-		--[[ContextMenu:AddOption('Copy HEX', function()
-			pcall(setclipboard, ColorPicker.Value:ToHex())
-			Library:Notify('Copied hex code to clipboard!', 2)
-		end)
 
-		ContextMenu:AddOption('Copy RGB', function()
-			pcall(setclipboard, table.concat({ math.floor(ColorPicker.Value.R * 255), math.floor(ColorPicker.Value.G * 255), math.floor(ColorPicker.Value.B * 255) }, ', '))
-			Library:Notify('Copied RGB values to clipboard!', 2)
-		end)]]
+		ContextMenu:AddOption("Copy Flag", function()
+			setclipboard(Idx);
+			Library:Notify("Copied flag to clipboard!", 5);
+		end);
+
 		Library:AddToRegistry(PickerFrameInner, { BackgroundColor3 = 'BackgroundColor'; BorderColor3 = 'OutlineColor'; });
 		Library:AddToRegistry(Highlight, { BackgroundColor3 = 'AccentColor'; });
 		Library:AddToRegistry(SatVibMapInner, { BackgroundColor3 = 'BackgroundColor'; BorderColor3 = 'OutlineColor'; });
@@ -1432,6 +1429,7 @@ do
                     ColorPicker:Show();
                 end;
             elseif (InputType == InputMouse2) then
+				print("Showing Contextmenu");
                 ContextMenu:Show();
                 ColorPicker:Hide();
             end;
@@ -1654,12 +1652,12 @@ do
 			ModeButtons[Mode] = ModeButton;
 		end;]]
 
-		local contextmenu = Library:AddContextMenu(PickOuter);
+		local ContextMenu = Library:AddContextMenu(PickOuter);
 
 		local buttons = { };
 		for index, mode in Modes do
 			local button;
-			button = contextmenu:AddOption(mode, function()
+			button = ContextMenu:AddOption(mode, function()
 				KeyPicker.Mode = mode;
 				button.TextColor3 = Library.AccentColor;
 				for mode, _button in buttons do
@@ -1684,6 +1682,14 @@ do
 		for mode, button in buttons do
 			button.TextColor3 = mode == KeyPicker.Mode and Library.AccentColor or Library.FontColor;
 		end;
+
+		ContextMenu:AddOption("Copy Flag", function()
+			setclipboard(Idx);
+			Library:Notify('Copied flag to clipboard!', 5);
+		end);
+
+
+
 		local update = function(State)
 			local mode = KeyPicker.Mode;
 			mode = mode ~= "Always" and KeyPicker.Override and "Override" or mode;
@@ -2481,7 +2487,13 @@ do
 		Library:CreateConnection(Box["FocusLost"], Update);
 		Library:CreateConnection(Box["Focused"], Update);
 
-		local contextmenu = Library:AddContextMenu(TextBoxOuter);
+		local ContextMenu = Library:AddContextMenu(TextBoxOuter);
+		ContextMenu:AddOption("Copy Flag", function()
+			setclipboard(Idx);
+			tLibrary:Notify("Copied flag to clipboard!", 5);
+		end);
+
+
 
 		Library:AddToRegistry(Box, {
 			TextColor3 = 'FontColor';
@@ -2640,7 +2652,11 @@ do
 		end);
 
 
-		local contextmenu = Library:AddContextMenu(ToggleOuter, ToggleRegion);
+		local ContextMenu = Library:AddContextMenu(ToggleOuter, ToggleRegion);
+		ContextMenu:AddOption("Copy Flag", function()
+			setclipboard(Idx);
+			Library:Notify("Copied flag to clipboard!", 5);
+		end);
 
 		if Toggle.Risky then
 			Library:RemoveFromRegistry(ToggleLabel)
