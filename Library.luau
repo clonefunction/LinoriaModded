@@ -467,6 +467,10 @@ function Library:MakeResizable(Instance, MinSize)
         ["Color"] = Library["AccentColor"]
     });
 
+    Library:AddToRegistry(Stroke, {
+        ["Color"] = "AccentColor"
+    });
+
     Frame["Size"] = UDim2["fromOffset"](25, 25);
     Frame["Position"] = UDim2["new"](1, -25, 1, -25);
     MinSize = (MinSize) or (Library["MinSize"]);
