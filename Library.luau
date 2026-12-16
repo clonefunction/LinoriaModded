@@ -3179,7 +3179,7 @@ do
 		RecalculateListSize();
 
 		DropdownOuter:GetPropertyChangedSignal("AbsolutePosition"):Connect(RecalculateListPosition);
-		DropdownOuter:GetPropertyChangedSignal("AbsoluteSize"):Connect(RecalculateListSize)
+		--DropdownOuter:GetPropertyChangedSignal("AbsoluteSize"):Connect(RecalculateListSize)
 
 		local ListInner = Library:CreateInstance('Frame', {
 			BackgroundColor3 = Library.MainColor;
