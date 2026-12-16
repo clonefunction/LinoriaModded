@@ -4317,6 +4317,17 @@ function Library:CreateWindow(...)
 			Parent = RightSide;
 		});
 
+
+        local function Resize()
+			local Height = TabContainer["AbsoluteSize"]["Y"] - 16;
+			LeftSide["Size"] = UDim2["new"](0.5, -12 + 2, 0, Height);
+			RightSide["Size"] = UDim2["new"](0.5, -12 + 2, 0, Height);
+		end;
+
+		
+		Resize();
+		Library:CreateConnection(TabContainer:GetPropertyChangedSignal("AbsoluteSize"), Resize);
+
 		for _, Side in next, { LeftSide, RightSide } do
 			Side:WaitForChild('UIListLayout'):GetPropertyChangedSignal('AbsoluteContentSize'):Connect(function()
 				Side.CanvasSize = UDim2.fromOffset(0, Side.UIListLayout.AbsoluteContentSize.Y);
