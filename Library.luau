@@ -2792,6 +2792,8 @@ do
 			Fill.BorderColor3 = Library.AccentColorDark;
 		end;
 
+		local Tween = nil;
+
 		function Slider:Display()
 			local Suffix = Info.Suffix or '';
 
@@ -2804,7 +2806,16 @@ do
 			end
 
 			local X = math.ceil(Library:MapValue(Slider.Value, Slider.Min, Slider.Max, 0, Slider.MaxSize));
-			Fill.Size = UDim2.new(0, X, 1, 0);
+
+            if (Tween) then
+                Tween:Cancel();
+            end;
+
+            Tween = TweenService:Create(Fill, TweenInfo["new"](0.2, Enum["EasingStyle"]["Quad"], Enum["EasingDirection"]["Out"]), {
+                ["Size"] = UDim2["new"](X, 0, 1, 0),
+            });
+
+            Tween:Play();
 
 			HideBorderRight.Visible = not (X == Slider.MaxSize or X == 0);
 		end;
