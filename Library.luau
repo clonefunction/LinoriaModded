@@ -518,6 +518,8 @@ function Library:MakeResizable(Instance, MinSize)
     Library:CreateConnection(Image["MouseButton1Up"], function()
         FinishResize(0.5);
     end);
+
+	FinishResize(0.5);
 end;
 
 
