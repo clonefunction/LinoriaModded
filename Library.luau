@@ -44,7 +44,6 @@ do
 	end;
 	
 
-	-- // Poopy real not having support for httpget on decode so we gotta hardcode this :(
 	Icons["Cursor"] = base64decode("iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACHUExURaWlpdTV1cDBwbq6uv///+Li4q6ursPDw9vc3Nna2sTExLCwsNPT09bW1tXV1bGxsdLT083OzrKyss/Pz7Ozs8jIyLS1tcbHx7W1tcnJybm5ufDw8JKSkpmZmaqrq6ipqaWmpqanp4aGhpqamszMzMLCwuLh4Xx8fL29vfHw8Hl5eY+OjgAAAAqocEsAAAAtdFJOU///////////////////////////////////////////////////////////AKXvC/0AAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAYdEVYdFNvZnR3YXJlAFBhaW50Lk5FVCA1LjEuNBLfpoMAAAC2ZVhJZklJKgAIAAAABQAaAQUAAQAAAEoAAAAbAQUAAQAAAFIAAAAoAQMAAQAAAAIAAAAxAQIAEAAAAFoAAABphwQAAQAAAGoAAAAAAAAAYAAAAAEAAABgAAAAAQAAAFBhaW50Lk5FVCA1LjEuNAADAACQBwAEAAAAMDIzMAGgAwABAAAAAQAAAAWgBAABAAAAlAAAAAAAAAACAAEAAgAEAAAAUjk4AAIABwAEAAAAMDEwMAAAAADX5rshveZftAAAALhJREFUOE/V0scWgjAQhWHUK2JX7L33vP/zmcilJRNd+6+Yme+w4BCoH2kQVKocpDSoAfWQo5sGDQCRVxCg6RMatAxA1ObGKgPoyCIHHlEA6EqiCNDrc1uoBDBwRRlgGHOfZQGMxjyk2QCTKS/MAZjNeUpyARY8JQmgLCSAJY8mCax4+5SD9WYbx+Fufyh/8AwcubBLwYmzkwbmjzr7XmDABbjeOLppcMfjyUlIA/VKHuUM+NofAKXelaSKsWMM5jMAAAAASUVORK5CYII=");
 end;
 
@@ -76,6 +75,7 @@ local Library = {
 	["CanDrag"] = nil,
 	["Dragging"] = nil,
 	["UIVisible"] = nil,
+    ["MinSize"] = Vector2["new"](550, 300),
 	["NotificationStyle"] = {
 		["Transparency"] = 0,
 		["OverrideColor"] = nil,
@@ -423,6 +423,105 @@ end;
 
 
 
+-- // ( Make resizable )
+function Library:MakeResizable(Instance, MinSize)
+    if (Library["Mobile"]) then
+        return;
+    end;
+
+    Instance["Active"] = true;
+    
+    local Size = (25 * DPIScale);
+    local Frame = Library:CreateInstance("Frame", {
+        ["Name"] = "",
+        ["SizeConstraint"] = Enum["SizeConstraint"]["RelativeXX"],
+        ["BackgroundColor3"] = Color3["new"](0, 0, 0),
+        ["BackgroundTransparency"] = 1,
+        ["BorderSizePixel"] = 0,
+        ["Size"] = UDim2["new"](0, 30, 0, 30),
+        ["Position"] = UDim2["new"](1, -30, 1, -30),
+        ["Visible"] = true,
+        ["ClipsDescendants"] = true,
+        ["ZIndex"] = 1,
+        ["Parent"] = Instance
+    });
+
+    local Image = Library:CreateInstance("ImageButton", {
+        ["Name"] = "",
+        ["BackgroundColor3"] = Library["AccentColor"],
+        ["BackgroundTransparency"] = 1,
+        ["BorderSizePixel"] = 0,
+        ["Size"] = UDim2["new"](2, 0, 2, 0),
+        ["Position"] = UDim2["new"](1, -30, 1, -30),
+        ["ZIndex"] = 2,
+        ["Parent"] = Frame
+    });
+
+    local Corner = Library:CreateInstance("UICorner", {
+        ["Name"] = "",
+        ["CornerRadius"] = UDim["new"](0.5, 0);
+        ["Parent"] = Image;
+    });
+
+    Library:AddToRegistry(Image, {
+        ["BackgroundColor3"] = "AccentColor"
+    });
+
+    Frame["Size"] = UDim2["fromOffset"](Size, Size);
+    Frame["Position"] = UDim2["new"](1, -Size, 1, -Size);
+    MinSize = (MinSize) or (Library["MinSize"]);
+
+    local OffsetPos = nil;
+    Frame["Parent"] = Instance;
+
+    local function FinishResize(Transparency)
+        Image["Position"] = UDim2["new"]();
+        Image["Size"] = UDim2["new"](2, 0, 2, 0);
+        ResizerImage["Parent"] = Frame;
+        ResizerImage["BackgroundTransparency"] = Transparency;
+        Corner["Parent"] = Image;
+        OffsetPos = nil;
+    end
+    
+
+    Library:CreateConnection(Image["MouseButton1Down"], function()
+        if not (OffsetPos) then
+            OffsetPos = Vector2["new"](Mouse["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Mouse["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
+
+            Image["BackgroundTransparency"] = 1;
+            Image["Size"] = UDim2["fromOffset"](Library["ScreenGui"]["AbsoluteSize"]["X"], Library["ScreenGui"]["AbsoluteSize"]["Y"]);
+            Image["Position"] = UDim2["new"]();
+            Corner["Parent"] = nil;
+            Image["Parent"] = Library["ScreenGui"];
+        end;
+    end);
+
+
+    Library:CreateConnection(Image["MouseMoved"], function()
+        if not (OffsetPos) then
+            return;
+        end;
+	
+        local MousePos = Vector2["new"](Mouse["X"] - OffsetPos["X"], Mouse["Y"] - OffsetPos["Y"]);
+        local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
+        Instance["Size"] = UDim2.fromOffset(FinalSize["X"], FinalSize["Y"]);
+    end);
+
+    Library:CreateConnection(Image["MouseEnter"], function()
+        FinishResize(0.5);
+    end);
+
+    Library:CreateConnection(Image["MouseLeave"], function()
+        FinishResize(1);
+    end);
+
+    Library:CreateConnection(Image["MouseButton1Up"], function()
+        FinishResize(0.5);
+    end);
+end;
+
+
+
 function Library:AddToolTip(InfoStr, HoverInstance)
 	local X, Y = Library:GetTextBounds(InfoStr, Library.Font, 14);
 	local Tooltip = Library:CreateInstance('Frame', {
@@ -588,22 +687,6 @@ function Library:UpdateColorsUsingRegistry()
 	end;
 end;
 
-
-function Library:Unload()
-	-- Unload all of the signals
-	for Idx = #Library.Signals, 1, -1 do
-		local Connection = table.remove(Library.Signals, Idx)
-		Connection:Disconnect()
-	end
-
-	-- Call our unload callback, maybe to undo some hooks etc
-	if Library.OnUnload then
-		Library.OnUnload()
-	end
-
-	ScreenGui:Destroy()
-end
-
 function Library:CreateEvent(name)
 	self.Events[name] = Instance.new("BindableEvent");
 end;
@@ -616,9 +699,6 @@ function Library:OnEvent(name)
 	return self.Events[name].Event;
 end;
 
-function Library:OnUnload(Callback)
-	Library.OnUnload = Callback
-end
 
 local _callbacks = { };
 function Library:BindToInput(key, callback) -- adding so there isnt 869 quintillion connections
@@ -1312,10 +1392,6 @@ do
 
 
 		Library:CreateConnection(InputService["InputBegan"], function(Input)
-            if (Library["Unloaded"]) then
-                return;
-            end;
-
 			local InputType = Input["UserInputType"];
             if (InputType == InputMouse1) or (InputType == InputTouch) then
 				local AbsolutePosition = PickerFrameOuter["AbsolutePosition"];
@@ -3782,6 +3858,7 @@ function Library:CreatePopout(Config)
 	});
 
 	Library:MakeDraggableOutline(Outer, 25);
+    Library:MakeResizable(Outer);
 
 	local Inner = Library:CreateInstance('Frame', {
 		BackgroundColor3 = Library.MainColor;
@@ -4681,4 +4758,4 @@ Players.PlayerAdded:Connect(OnPlayerChange);
 Players.PlayerRemoving:Connect(OnPlayerChange);
 
 getgenv().Library = Library
-return Library
+return Library;
