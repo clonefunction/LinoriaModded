@@ -485,7 +485,7 @@ function Library:MakeResizable(Instance, MinSize)
         if (DraggingFrame) then
             Stroke["Parent"] = nil;
             Instance["Size"] = DraggingFrame["Size"];
-			Instance["Visible"] = true;
+            Instance["Visible"] = true;
 
             DraggingFrame:Destroy();
         end;
@@ -507,14 +507,15 @@ function Library:MakeResizable(Instance, MinSize)
                 ["Size"] = Instance["Size"],
                 ["Parent"] = ScreenGui
             });
+
             Stroke["Parent"] = DraggingFrame;
-			Stroke["Color"] = Library["AccentColor"];
+            Stroke["Color"] = Library["AccentColor"];
             Image["BackgroundTransparency"] = 1;
             Image["Size"] = UDim2["fromOffset"](ScreenGui["AbsoluteSize"]["X"], ScreenGui["AbsoluteSize"]["Y"]);
             Image["Position"] = UDim2["new"]();
             Corner["Parent"] = nil;
             Image["Parent"] = ScreenGui;
-			Instance["Visible"] = false;
+            Instance["Visible"] = false;
         end);
 
 
@@ -552,7 +553,7 @@ function Library:MakeResizable(Instance, MinSize)
                 ["Size"] = Instance["Size"],
                 ["Parent"] = ScreenGui
             });
-            
+
             Stroke["Parent"] = DraggingFrame;
             Stroke["Color"] = Library["AccentColor"];
             Instance["Visible"] = false;
@@ -2707,13 +2708,15 @@ do
 		local SliderOuter = Library:CreateInstance('Frame', {
 			BackgroundColor3 = Color3.new(0, 0, 0);
 			BorderColor3 = Color3.new(0, 0, 0);
-			--Position = UDim2.fromScale(Groupbox.SliderParent and .5 or 0,0);
 			Size = UDim2.new(1,0,0,13);
 			ZIndex = 5;
 			Parent = Container;
 		});
 
 		Slider.Outer = SliderOuter;
+		Library:CreateConnection(SliderOuter:GetPropertyChangedSignal("AbsoluteSize"), function()
+            Slider["MaxSize"] = SliderOuter["AbsoluteSize"]["X"] - 2;
+        end);
 
 		Library:AddToRegistry(SliderOuter, {
 			BorderColor3 = 'Black';
@@ -2792,7 +2795,7 @@ do
 			Fill.BorderColor3 = Library.AccentColorDark;
 		end;
 
-		local Tween = nil;
+        local Tween = nil;
 
 		function Slider:Display()
 			local Suffix = Info.Suffix or '';
@@ -2805,7 +2808,7 @@ do
 				DisplayLabel.Text = string.format('%s/%s', Slider.Value .. Suffix, Slider.Max .. Suffix);
 			end
 
-			local X = Library:MapValue(Slider["Value"], Slider["Min"], Slider["Max"], 0, 1);
+            local X = Library:MapValue(Slider["Value"], Slider["Min"], Slider["Max"], 0, 1);
 
             if (Tween) then
                 Tween:Cancel();
@@ -2946,7 +2949,13 @@ do
 		end);
 
 
-		local contextmenu = Library:AddContextMenu(SliderInner);
+		local ContextMenu = Library:AddContextMenu(SliderInner);
+		if (Info["FlagCopying"]) then
+			ContextMenu:AddOption("Copy flag", function()
+				setclipboard(Idx);
+				Library:Notify("Copied flag to clipboard!", 5);
+			end);
+		end;
 
 		Slider:Display();
 
