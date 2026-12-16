@@ -484,15 +484,15 @@ function Library:MakeResizable(Instance, MinSize)
     end
 
 
-    Library:CreateConnection(Image["MouseButton1Down"], function()
+	Library:CreateConnection(Image["MouseButton1Down"], function()
         if not (OffsetPos) then
             OffsetPos = Vector2["new"](Mouse["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Mouse["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
 
             Image["BackgroundTransparency"] = 1;
-            Image["Size"] = UDim2["fromOffset"](Library["ScreenGui"]["AbsoluteSize"]["X"], Library["ScreenGui"]["AbsoluteSize"]["Y"]);
+            Image["Size"] = UDim2["fromOffset"](ScreenGui["AbsoluteSize"]["X"], ScreenGui["AbsoluteSize"]["Y"]);
             Image["Position"] = UDim2["new"]();
             Corner["Parent"] = nil;
-            Image["Parent"] = Library["ScreenGui"];
+            Image["Parent"] = ScreenGui;
         end;
     end);
 
