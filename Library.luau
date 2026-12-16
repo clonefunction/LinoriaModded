@@ -427,7 +427,7 @@ end;
 function Library:MakeResizable(Instance, MinSize)
     Instance["Active"] = true;
     
-    local Size = (25 * DPIScale);
+    local DraggingFrame = nil;
     local Frame = Library:CreateInstance("Frame", {
         ["Name"] = "",
         ["SizeConstraint"] = Enum["SizeConstraint"]["RelativeXX"],
@@ -463,8 +463,12 @@ function Library:MakeResizable(Instance, MinSize)
         ["BackgroundColor3"] = "AccentColor"
     });
 
-    Frame["Size"] = UDim2["fromOffset"](Size, Size);
-    Frame["Position"] = UDim2["new"](1, -Size, 1, -Size);
+    local Stroke = Library:CreateInstance("UIStroke", {
+        ["Color"] = Library["AccentColor"]
+    });
+
+    Frame["Size"] = UDim2["fromOffset"](25, 25);
+    Frame["Position"] = UDim2["new"](1, -25, 1, -25);
     MinSize = (MinSize) or (Library["MinSize"]);
 
     local OffsetPos = nil;
@@ -477,7 +481,14 @@ function Library:MakeResizable(Instance, MinSize)
         Image["BackgroundTransparency"] = Transparency;
         Corner["Parent"] = Image;
         OffsetPos = nil;
-    end
+
+        if (DraggingFrame) then
+            Stroke["Parent"] = nil;
+            Instance["Size"] = DraggingFrame["Size"];
+
+            DraggingFrame:Destroy();
+        end;
+    end;
 
 
     if not (Library["Mobile"]) then
@@ -487,6 +498,15 @@ function Library:MakeResizable(Instance, MinSize)
             end;
 
             OffsetPos = Vector2["new"](Mouse["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Mouse["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
+            DraggingFrame = Library:CreateInstance("Frame", {
+                ["Name"] = "",
+                ["BackgroundTransparency"] = 1,
+                ["AnchorPoint"] = Instance["AnchorPoint"],
+                ["Position"] = Instance["Position"],
+                ["Size"] = Instance["Size"],
+                ["Parent"] = ScreenGui
+            });
+            Stroke["Parent"] = DraggingFrame;
             Image["BackgroundTransparency"] = 1;
             Image["Size"] = UDim2["fromOffset"](ScreenGui["AbsoluteSize"]["X"], ScreenGui["AbsoluteSize"]["Y"]);
             Image["Position"] = UDim2["new"]();
@@ -503,7 +523,7 @@ function Library:MakeResizable(Instance, MinSize)
             local MousePos = Vector2["new"](Mouse["X"] - OffsetPos["X"], Mouse["Y"] - OffsetPos["Y"]);
             local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
 
-            Instance["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
+            DraggingFrame["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
         end);
 
         Library:CreateConnection(Image["MouseButton1Up"], function()
@@ -521,6 +541,15 @@ function Library:MakeResizable(Instance, MinSize)
             end;
 
             OffsetPos = Vector2["new"](Input["Position"]["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Input["Position"]["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
+            DraggingFrame = Library:CreateInstance("Frame", {
+                ["Name"] = "",
+                ["BackgroundTransparency"] = 1,
+                ["AnchorPoint"] = Instance["AnchorPoint"],
+                ["Position"] = Instance["Position"],
+                ["Size"] = Instance["Size"],
+                ["Parent"] = ScreenGui
+            });
+            Stroke["Parent"] = DraggingFrame;
         end);
 
         
@@ -536,7 +565,7 @@ function Library:MakeResizable(Instance, MinSize)
 
             local MousePos = Vector2["new"](Input["Position"]["X"] - OffsetPos["X"], Input["Position"]["Y"] - OffsetPos["Y"]);
             local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
-            Instance["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
+            DraggingFrame["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
         end);
 
 
