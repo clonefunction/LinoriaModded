@@ -485,6 +485,7 @@ function Library:MakeResizable(Instance, MinSize)
         if (DraggingFrame) then
             Stroke["Parent"] = nil;
             Instance["Size"] = DraggingFrame["Size"];
+			Instance["Visible"] = true;
 
             DraggingFrame:Destroy();
         end;
@@ -512,6 +513,7 @@ function Library:MakeResizable(Instance, MinSize)
             Image["Position"] = UDim2["new"]();
             Corner["Parent"] = nil;
             Image["Parent"] = ScreenGui;
+			Instance["Visible"] = false;
         end);
 
 
@@ -550,6 +552,7 @@ function Library:MakeResizable(Instance, MinSize)
                 ["Parent"] = ScreenGui
             });
             Stroke["Parent"] = DraggingFrame;
+			Instance["Visible"] = false;
         end);
 
         
