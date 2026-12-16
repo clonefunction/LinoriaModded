@@ -2805,7 +2805,7 @@ do
 				DisplayLabel.Text = string.format('%s/%s', Slider.Value .. Suffix, Slider.Max .. Suffix);
 			end
 
-			local X = math.ceil(Library:MapValue(Slider.Value, Slider.Min, Slider.Max, 0, Slider.MaxSize));
+			local X = Library:MapValue(Slider["Value"], Slider["Min"], Slider["Max"], 0, Slider["MaxSize"]);
 
             if (Tween) then
                 Tween:Cancel();
