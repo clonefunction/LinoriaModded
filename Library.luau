@@ -467,10 +467,6 @@ function Library:MakeResizable(Instance, MinSize)
         ["Color"] = Library["AccentColor"]
     });
 
-    Library:AddToRegistry(Stroke, {
-        ["Color"] = "AccentColor"
-    });
-
     Frame["Size"] = UDim2["fromOffset"](25, 25);
     Frame["Position"] = UDim2["new"](1, -25, 1, -25);
     MinSize = (MinSize) or (Library["MinSize"]);
@@ -512,6 +508,7 @@ function Library:MakeResizable(Instance, MinSize)
                 ["Parent"] = ScreenGui
             });
             Stroke["Parent"] = DraggingFrame;
+			Stroke["Color"] = Library["AccentColor"];
             Image["BackgroundTransparency"] = 1;
             Image["Size"] = UDim2["fromOffset"](ScreenGui["AbsoluteSize"]["X"], ScreenGui["AbsoluteSize"]["Y"]);
             Image["Position"] = UDim2["new"]();
@@ -555,8 +552,10 @@ function Library:MakeResizable(Instance, MinSize)
                 ["Size"] = Instance["Size"],
                 ["Parent"] = ScreenGui
             });
+            
             Stroke["Parent"] = DraggingFrame;
-			Instance["Visible"] = false;
+            Stroke["Color"] = Library["AccentColor"];
+            Instance["Visible"] = false;
         end);
 
         
