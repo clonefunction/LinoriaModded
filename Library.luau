@@ -425,10 +425,6 @@ end;
 
 -- // ( Make resizable )
 function Library:MakeResizable(Instance, MinSize)
-    if (Library["Mobile"]) then
-        return;
-    end;
-
     Instance["Active"] = true;
     
     local Size = (25 * DPIScale);
@@ -484,40 +480,75 @@ function Library:MakeResizable(Instance, MinSize)
     end
 
 
-	Library:CreateConnection(Image["MouseButton1Down"], function()
-        if not (OffsetPos) then
-            OffsetPos = Vector2["new"](Mouse["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Mouse["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
+    if not (Library["Mobile"]) then
+        Library:CreateConnection(Image["MouseButton1Down"], function()
+            if (OffsetPos) then
+                return;
+            end;
 
+            OffsetPos = Vector2["new"](Mouse["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Mouse["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
             Image["BackgroundTransparency"] = 1;
             Image["Size"] = UDim2["fromOffset"](ScreenGui["AbsoluteSize"]["X"], ScreenGui["AbsoluteSize"]["Y"]);
             Image["Position"] = UDim2["new"]();
             Corner["Parent"] = nil;
             Image["Parent"] = ScreenGui;
-        end;
-    end);
+        end);
 
 
-    Library:CreateConnection(Image["MouseMoved"], function()
-        if not (OffsetPos) then
-            return;
-        end;
-	
-        local MousePos = Vector2["new"](Mouse["X"] - OffsetPos["X"], Mouse["Y"] - OffsetPos["Y"]);
-        local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
-        Instance["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
-    end);
+        Library:CreateConnection(Image["MouseMoved"], function()
+            if not (OffsetPos) then;
+                return;
+            end;
 
-    Library:CreateConnection(Image["MouseEnter"], function()
-        FinishResize(0.5);
-    end);
+            local MousePos = Vector2["new"](Mouse["X"] - OffsetPos["X"], Mouse["Y"] - OffsetPos["Y"]);
+            local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
 
-    Library:CreateConnection(Image["MouseLeave"], function()
-        FinishResize(1);
-    end);
+            Instance["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
+        end);
 
-    Library:CreateConnection(Image["MouseButton1Up"], function()
-        FinishResize(0.5);
-    end);
+        Library:CreateConnection(Image["MouseButton1Up"], function()
+            FinishResize(0.5);
+        end);
+    else
+        Library:CreateConnection(Image["InputBegan"], function(Input)
+            local InputType = Input["UserInputType"];
+            if (InputType ~= InputTouch) then
+                return;
+            end;
+
+            if (OffsetPos) then
+                return;
+            end;
+
+            OffsetPos = Vector2["new"](Input["Position"]["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Input["Position"]["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
+        end);
+
+        
+        Library:CreateConnection(Image["InputChanged"], function(Input)
+            local InputType = Input["UserInputType"];
+            if (InputType ~= InputTouch) then
+                return;
+            end;
+            
+            if not (OffsetPos) then
+                return;
+            end;
+
+            local MousePos = Vector2["new"](Input["Position"]["X"] - OffsetPos["X"], Input["Position"]["Y"] - OffsetPos["Y"]);
+            local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
+            Instance["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
+        end);
+
+
+        Library:CreateConnection(Image["InputEnded"], function(Input)
+            local InputType = Input["UserInputType"];
+            if (InputType ~= InputTouch) then
+                return;
+            end;
+
+            FinishResize(0.5);
+        end);
+    end;
 
     FinishResize(0.5);
 end;
