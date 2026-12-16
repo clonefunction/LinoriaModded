@@ -477,12 +477,12 @@ function Library:MakeResizable(Instance, MinSize)
     local function FinishResize(Transparency)
         Image["Position"] = UDim2["new"]();
         Image["Size"] = UDim2["new"](2, 0, 2, 0);
-        ResizerImage["Parent"] = Frame;
-        ResizerImage["BackgroundTransparency"] = Transparency;
+        Image["Parent"] = Frame;
+        Image["BackgroundTransparency"] = Transparency;
         Corner["Parent"] = Image;
         OffsetPos = nil;
     end
-    
+
 
     Library:CreateConnection(Image["MouseButton1Down"], function()
         if not (OffsetPos) then
@@ -504,7 +504,7 @@ function Library:MakeResizable(Instance, MinSize)
 	
         local MousePos = Vector2["new"](Mouse["X"] - OffsetPos["X"], Mouse["Y"] - OffsetPos["Y"]);
         local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
-        Instance["Size"] = UDim2.fromOffset(FinalSize["X"], FinalSize["Y"]);
+        Instance["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
     end);
 
     Library:CreateConnection(Image["MouseEnter"], function()
@@ -519,7 +519,7 @@ function Library:MakeResizable(Instance, MinSize)
         FinishResize(0.5);
     end);
 
-	FinishResize(0.5);
+    FinishResize(0.5);
 end;
 
 
@@ -3860,7 +3860,6 @@ function Library:CreatePopout(Config)
 	});
 
 	Library:MakeDraggableOutline(Outer, 25);
-    Library:MakeResizable(Outer);
 
 	local Inner = Library:CreateInstance('Frame', {
 		BackgroundColor3 = Library.MainColor;
@@ -4044,6 +4043,7 @@ function Library:CreateWindow(...)
 	});
 
 	Library:MakeDraggableOutline(Outer, 25);
+    Library:MakeResizable(Outer);
 
 	local Inner = Library:CreateInstance('Frame', {
 		BackgroundColor3 = Library.MainColor;
