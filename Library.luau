@@ -1253,10 +1253,12 @@ do
 		end)
 
 
-		ContextMenu:AddOption("Copy Flag", function()
-			setclipboard(Idx);
-			Library:Notify("Copied flag to clipboard!", 5);
-		end);
+		if (Info["FlagCopying"]) then
+			ContextMenu:AddOption("Copy Flag", function()
+				setclipboard(Idx);
+				Library:Notify("Copied flag to clipboard!", 5);
+			end);
+		end;
 
 		Library:AddToRegistry(PickerFrameInner, { BackgroundColor3 = 'BackgroundColor'; BorderColor3 = 'OutlineColor'; });
 		Library:AddToRegistry(Highlight, { BackgroundColor3 = 'AccentColor'; });
@@ -1683,10 +1685,12 @@ do
 			button.TextColor3 = mode == KeyPicker.Mode and Library.AccentColor or Library.FontColor;
 		end;
 
-		ContextMenu:AddOption("Copy Flag", function()
-			setclipboard(Idx);
-			Library:Notify('Copied flag to clipboard!', 5);
-		end);
+		if (Info["FlagCopying"]) then
+			ContextMenu:AddOption("Copy Flag", function()
+				setclipboard(Idx);
+				Library:Notify('Copied flag to clipboard!', 5);
+			end);
+		end;
 
 
 
@@ -2488,10 +2492,13 @@ do
 		Library:CreateConnection(Box["Focused"], Update);
 
 		local ContextMenu = Library:AddContextMenu(TextBoxOuter);
-		ContextMenu:AddOption("Copy Flag", function()
-			setclipboard(Idx);
-			tLibrary:Notify("Copied flag to clipboard!", 5);
-		end);
+
+		if (Info["FlagCopying"]) then
+			ContextMenu:AddOption("Copy Flag", function()
+				setclipboard(Idx);
+				tLibrary:Notify("Copied flag to clipboard!", 5);
+			end);
+		end;
 
 
 
@@ -2653,10 +2660,13 @@ do
 
 
 		local ContextMenu = Library:AddContextMenu(ToggleOuter, ToggleRegion);
-		ContextMenu:AddOption("Copy Flag", function()
-			setclipboard(Idx);
-			Library:Notify("Copied flag to clipboard!", 5);
-		end);
+
+		if (Info["FlagCopying"]) then
+			ContextMenu:AddOption("Copy Flag", function()
+				setclipboard(Idx);
+				Library:Notify("Copied flag to clipboard!", 5);
+			end);
+		end;
 
 		if Toggle.Risky then
 			Library:RemoveFromRegistry(ToggleLabel)
