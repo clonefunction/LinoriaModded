@@ -496,7 +496,7 @@ function Library:MakeResizable(Instance, MinSize)
 
 
         Library:CreateConnection(Image["MouseMoved"], function()
-            if not (OffsetPos) then;
+            if not (OffsetPos) then
                 return;
             end;
 
