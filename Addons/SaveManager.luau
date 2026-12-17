@@ -5,12 +5,13 @@ end;
 
 
 -- // ( Variables )
-loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Variables.luau"))();
 local SaveManager = {};
+local HttpService = cloneref(game:GetService("HttpService"));
 
 
 do
 	SaveManager["Folder"] = "LinoriaModded/Addons";
+	SaveManager["Community"] = nil;
 	SaveManager["Ignore"] = {};
 		SaveManager["Parser"] = {
 		["Toggle"] = {
@@ -85,6 +86,13 @@ do
 		};
 	};
 
+	
+	SaveManager["DashoodCommunity"] = {};
+
+	coroutine["wrap"](function()
+		SaveManager["DashoodCommunity"]["Makewritable's winter rage"] = {1, game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/DashoodConfigs/Winter%20rage")};
+	end)();
+
 
 
 	-- // ( Set Ignore Indexes )
@@ -120,7 +128,7 @@ do
 				continue;
 			end;
 
-			table_insert(Data["Objects"], self["Parser"][Toggle["Type"]]["Save"](Idx, Toggle));
+			table["insert"](Data["Objects"], self["Parser"][Toggle["Type"]]["Save"](Idx, Toggle));
 		end;
 
 		for Idx, Option in next, Options do
@@ -132,7 +140,7 @@ do
 				continue;
 			end;
 
-			table_insert(Data["Objects"], self["Parser"][Option["Type"]]["Save"](Idx, Option))
+			table["insert"](Data["Objects"], self["Parser"][Option["Type"]]["Save"](Idx, Option))
 		end;
 
 		local Success, Encoded = pcall(HttpService["JSONEncode"], HttpService, Data)
@@ -147,26 +155,48 @@ do
 
 
 	-- // ( Load )
-	function SaveManager:Load(Name)
+	function SaveManager:Load(Name, Community)
 		if not (Name) then
 			return false, "No config file is selected.";
 		end;
 		
 		local File = self["Folder"] .. "/Configs/" .. Name .. ".json";
-		if not (isfile(File)) then
+		if (Community) then
+			if (Community == "Dashood") then
+				local Index = self["DashoodCommunity"][Name];
+				if not (Index) then
+					print(Index);
+					return false, "Invalid file.";
+				end;
+
+				File = Name;
+			end;
+		elseif not (isfile(File)) then
 			return false, "Invalid file.";
 		end;
 
-		local Success, Decoded = pcall(HttpService["JSONDecode"], HttpService, readfile(File))
+
+		if (isfile(File)) then
+			File = readfile(File);
+		else
+			local Index = self["DashoodCommunity"][Name];
+			if not (Index) then
+				return false, "Invalid file.";
+			end;
+			
+			File = Index[2];
+		end;
+
+		local Success, Decoded = pcall(HttpService["JSONDecode"], HttpService, File);
 		if not (Success) then
 			return false, "Decode error.";
 		end;
 
 		for _, Option in next, Decoded["Objects"] do
 			if (self["Parser"][Option["Type"]]) then
-				task_spawn(function()
+				coroutine["wrap"](function()
 					self["Parser"][Option["Type"]]["Load"](Option["Idx"], Option);
-				end);
+				end)();
 			end;
 		end;
 
@@ -221,7 +251,7 @@ do
 				end
 
 				if (Character == "/") or (Character == "\\") then
-					table_insert(Out, File:sub(Position + 1, Start - 1));
+					table["insert"](Out, File:sub(Position + 1, Start - 1));
 				end;
 			end;
 		end;
@@ -250,7 +280,7 @@ do
 			return self["Library"]:Notify('Failed to load autoload config: ' .. Err)
 		end
 		
-		self["Library"]:Notify(string_format("Auto loaded config %q", Name));
+		self["Library"]:Notify(string["format"]("Auto loaded config %q", Name));
 	end
 
 
@@ -274,114 +304,153 @@ do
 
 
 	-- // ( Build Config Section )
-	function SaveManager:BuildConfigSection(tab)
-		if not (self["Library"]) then
-			warn("Must set SaveManager.Library");
-			return;
+	coroutine["wrap"](function()
+		function SaveManager:BuildConfigSection(tab)
+			if not (self["Library"]) then
+				warn("Must set SaveManager.Library");
+				return;
+			end;
+
+			local groupbox = tab:AddRightGroupbox("Configuration");
+			groupbox:AddInput("SaveManager_ConfigName", { ["Text"] = "Config name" });
+			groupbox:AddDropdown("SaveManager_ConfigList", { ["Text"] = 'Config list', ["Values"] = self:RefreshConfigList(), ["AllowNull"] = true });
+			groupbox:AddDivider();
+			groupbox:AddButton({ ["Text"] = "Create config", 
+				["Func"] = function()
+					local Name = Options["SaveManager_ConfigName"]["Value"];
+					if (Name:gsub(" ", "") == "") then
+						return self["Library"]:Notify("Invalid config name (empty).", 2);
+					end;
+
+					local Success, Err = self:Save(Name);
+					if not (Success) then
+						return self.Library:Notify("Failed to save config: " .. Err);
+					end;
+
+
+					self.Library:Notify(string["format"]('Created config %q', Name));
+					Options["SaveManager_ConfigName"]:SetValue("");
+					Options["SaveManager_ConfigList"]:SetValues(self:RefreshConfigList());
+					Options["SaveManager_ConfigList"]:SetValue(nil);
+				end;
+			}):AddButton({ ["Text"] = "Load config", 
+				["Func"] = function()
+					local Name = Options["SaveManager_ConfigList"]["Value"];
+					local Success, Err = self:Load(Name);
+					if not (Success) then
+						return self["Library"]:Notify("Failed to load config: " .. Err);
+					end;
+
+					self["Library"]:Notify(string["format"]("Loaded config %q", Name))
+				end;
+			});
+
+
+			groupbox:AddButton({ ["Text"] = "Overwrite config", ["DoubleClick"] = true, 
+				["Func"] = function()
+					local Name = Options["SaveManager_ConfigList"]["Value"];
+					local Success, Err = self:Save(Name);
+					if not (Success) then
+						return self["Library"]:Notify("Failed to overwrite config: " .. Err);
+					end;
+
+					self["Library"]:Notify(string["format"]("Overwrote config %q", Name));
+				end;
+			}):AddButton({ ["Text"] = "Delete config", ["DoubleClick"] = true,
+				["Func"] = function()
+					local Name = Options["SaveManager_ConfigList"]["Value"];
+					local Success, Err = self:DeleteConfig(Name);
+
+					if not (Success) then
+						return self["Library"]:Notify("Failed to delete config: " .. Err);
+					end;
+
+
+					self["Library"]:Notify(`Deleted config: {Name}`);
+					Options["SaveManager_ConfigList"]:SetValues(self:RefreshConfigList());
+					Options["SaveManager_ConfigList"]:SetValue(nil);
+				end;
+			});
+
+
+			groupbox:AddDivider();
+			groupbox:AddButton({ ["Text"] = "Refresh list", 
+				["Func"] = function()
+					Options["SaveManager_ConfigList"]:SetValues(self:RefreshConfigList());
+					Options["SaveManager_ConfigList"]:SetValue(nil);
+				end;
+			});
+
+			groupbox:AddButton({ ["Text"] = "Set autoload", 
+				["Func"] = function()
+					local Name = Options["SaveManager_ConfigList"]["Value"];
+					if not (Name) then
+						return;
+					end;
+
+					writefile(self["Folder"] .. "/Configs/autoload.txt", Name);
+
+					SaveManager["AutoloadLabel"]:SetText("Current autoload config: " .. Name);
+					self["Library"]:Notify(string["format"]("Set %q to auto load", Name));
+				end;
+			}):AddButton({ ["Text"] = "Remove autoload", ["DoubleClick"] = true, 
+				["Func"] = function()
+					if (isfile(self["Folder"] .. '/Configs/autoload.txt')) then
+						delfile(self["Folder"] .. '/Configs/autoload.txt');
+					end;
+
+					SaveManager["AutoloadLabel"]:SetText("Current autoload config: none")
+					self["Library"]:Notify("Removed autoload config.");
+				end;
+			});
+
+			SaveManager["AutoloadLabel"] = groupbox:AddLabel("Current autoload config: none", true)
+
+			if (isfile(self["Folder"] .. "/Configs/autoload.txt")) then
+				local Name = readfile(self["Folder"] .. "/Configs/autoload.txt");
+				SaveManager["AutoloadLabel"]:SetText('Current autoload config: ' .. Name);
+			end;
+
+			SaveManager:SetIgnoreIndexes({"SaveManager_ConfigList", "SaveManager_ConfigName"});
 		end;
-
-		local groupbox = tab:AddRightGroupbox("Configuration");
-		groupbox:AddInput("SaveManager_ConfigName", { ["Text"] = "Config name" });
-		groupbox:AddDropdown("SaveManager_ConfigList", { ["Text"] = 'Config list', ["Values"] = self:RefreshConfigList(), ["AllowNull"] = true });
-		groupbox:AddDivider();
-		groupbox:AddButton({ ["Text"] = "Create config", 
-			["Func"] = function()
-				local Name = Options["SaveManager_ConfigName"]["Value"];
-				if (Name:gsub(" ", "") == "") then
-					return self["Library"]:Notify("Invalid config name (empty).", 2);
-				end;
-
-				local Success, Err = self:Save(Name);
-				if not (Success) then
-					return self.Library:Notify("Failed to save config: " .. Err);
-				end;
+	end)();
 
 
-				self.Library:Notify(string_format('Created config %q', Name));
-				Options["SaveManager_ConfigName"]:SetValue("");
-				Options["SaveManager_ConfigList"]:SetValues(self:RefreshConfigList());
-				Options["SaveManager_ConfigList"]:SetValue(nil);
+
+	coroutine["wrap"](function()
+		function SaveManager:BuildCommunitySection(Groupbox)
+			if not (self["Community"]) then
+				warn("SaveManager.Community must be set first.");
+				return;
 			end;
-		}):AddButton({ ["Text"] = "Load config", 
-			["Func"] = function()
-				local Name = Options["SaveManager_ConfigList"]["Value"];
-				local Success, Err = self:Load(Name);
-				if not (Success) then
-					return self["Library"]:Notify("Failed to load config: " .. Err);
+
+			local CommunityConfigs = {};
+			for Name in next, self["DashoodCommunity"] do
+				table["insert"](CommunityConfigs, Name);
+			end;
+
+			table["sort"](CommunityConfigs, function(a, b)
+				return self["DashoodCommunity"][a][1] < self["DashoodCommunity"][b][1];
+			end);
+
+
+
+			Groupbox:AddDropdown("community_config_value", { ["Text"] = "Selected config", ["Values"] = CommunityConfigs, ["Default"] = 1, ["Multi"] = false });
+			Groupbox:AddButton({ ["Text"] = "Load",
+				["Func"] = function()
+					local Name = Options["community_config_value"]["Value"];
+					local Success, Err = self:Load(Name, true);
+					if not (Success) then
+						self["Library"]:Notify(Err, 5);
+						return;
+					end;
+
+
+					self["Library"]:Notify(string["format"]("Loaded config %q", Name));
 				end;
-
-				self["Library"]:Notify(string_format("Loaded config %q", Name))
-			end;
-		});
-
-
-		groupbox:AddButton({ ["Text"] = "Overwrite config", ["DoubleClick"] = true, 
-			["Func"] = function()
-				local Name = Options["SaveManager_ConfigList"]["Value"];
-				local Success, Err = self:Save(Name);
-				if not (Success) then
-					return self["Library"]:Notify("Failed to overwrite config: " .. Err);
-				end;
-
-				self["Library"]:Notify(string_format("Overwrote config %q", Name));
-			end;
-		}):AddButton({ ["Text"] = "Delete config", ["DoubleClick"] = true,
-			["Func"] = function()
-				local Name = Options["SaveManager_ConfigList"]["Value"];
-				local Success, Err = self:DeleteConfig(Name);
-
-				if not (Success) then
-					return self["Library"]:Notify("Failed to delete config: " .. Err);
-				end;
-
-
-				self["Library"]:Notify(`Deleted config: {Name}`);
-				Options["SaveManager_ConfigList"]:SetValues(self:RefreshConfigList());
-				Options["SaveManager_ConfigList"]:SetValue(nil);
-			end;
-		});
-
-
-		groupbox:AddDivider();
-		groupbox:AddButton({ ["Text"] = "Refresh list", 
-			["Func"] = function()
-				Options["SaveManager_ConfigList"]:SetValues(self:RefreshConfigList());
-				Options["SaveManager_ConfigList"]:SetValue(nil);
-			end;
-		});
-
-		groupbox:AddButton({ ["Text"] = "Set autoload", 
-			["Func"] = function()
-				local Name = Options["SaveManager_ConfigList"]["Value"];
-				if not (Name) then
-					return;
-				end;
-
-				writefile(self["Folder"] .. "/Configs/autoload.txt", Name);
-
-				SaveManager["AutoloadLabel"]:SetText("Current autoload config: " .. Name);
-				self["Library"]:Notify(string_format("Set %q to auto load", Name));
-			end;
-		}):AddButton({ ["Text"] = "Remove autoload", ["DoubleClick"] = true, 
-			["Func"] = function()
-				if (isfile(self["Folder"] .. '/Configs/autoload.txt')) then
-					delfile(self["Folder"] .. '/Configs/autoload.txt');
-				end;
-
-				SaveManager["AutoloadLabel"]:SetText("Current autoload config: none")
-				self["Library"]:Notify("Removed autoload config.");
-			end;
-		});
-
-		SaveManager["AutoloadLabel"] = groupbox:AddLabel("Current autoload config: none", true)
-
-		if (isfile(self["Folder"] .. "/Configs/autoload.txt")) then
-			local Name = readfile(self["Folder"] .. "/Configs/autoload.txt");
-			SaveManager["AutoloadLabel"]:SetText('Current autoload config: ' .. Name);
+			});
 		end;
-
-		SaveManager:SetIgnoreIndexes({"SaveManager_ConfigList", "SaveManager_ConfigName"});
-	end;
+	end)();
 
 	SaveManager:BuildFolderTree();
 end;
