@@ -4,9 +4,8 @@ end;
 
 
 -- // ( Variables )
-loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Variables.luau"))();
-local ThemeManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Addons/ThemeManager.luau"))()
-local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Addons/SaveManager.luau"))()
+local ThemeManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Addons/ThemeManager.luau"))();
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Addons/SaveManager2.luau"))();
 local SettingsManager = {};
 
 
@@ -14,8 +13,6 @@ local SettingsManager = {};
 do
 	SettingsManager["Library"] = nil;
 	SettingsManager["Folder"] = nil;
-	local NotificationCount = 1;
-
 
 
 	-- // ( Apply Menu )
@@ -26,7 +23,7 @@ do
                 Library["KeypickerListStyle"]["Visible"] = Value;
             end;
         });
-        Groupbox:AddDropdown("keybind_list_mode", { ["Text"] = "Keybind list mode", ["Values"] = {"Active","All","Toggled"}, ["Default"] = 3,
+        Groupbox:AddDropdown("keybind_list_mode", { ["Text"] = "Keybind list mode", ["Values"] = {"Active", "All", "Toggled"}, ["Default"] = 3,
             ["Callback"] = function(Value)
                 Library["KeypickerListStyle"]["Mode"] = Value;
             end;
@@ -66,8 +63,7 @@ do
 
 		Groupbox:AddButton({ ["Text"] = "Send notification",
 			["Func"] = function()
-				Library:Notify(tostring(NotificationCount), 5)
-				NotificationCount *= 2;
+				Library:Notify(tostring(math["random"](1, 1e9)), 5)
 			end;
 		});
 
@@ -106,9 +102,9 @@ do
 
 	-- // ( Apply Background )
 	function SettingsManager:ApplyBackground(Groupbox)
-		Groupbox:AddLabel("Background color"):AddColorPicker("menu_background_color", { ["Title"] = "Background color", ["Default"] = color3_fromrgb(0, 0, 0) });
+		Groupbox:AddLabel("Background color"):AddColorPicker("menu_background_color", { ["Title"] = "Background color", ["Default"] = Color3["fromRGB"](0, 0, 0) });
 		Groupbox:AddSlider("menu_background_transparency", { ["Text"] = "Transparency", ["Min"] = 0, ["Max"] = 1, ["Default"] = 0.75, ["Rounding"] = 2, ["Compact"] = true });
-		Groupbox:AddSlider("menu_background_blur", { ["Text"] = "Background blur", ["Min"] = 0, ["Max"] = 10, ["Default"] = 0, ["Rounding"] = 1, ["Suffix"] = "x", ["Compact"] = true });
+		Groupbox:AddSlider("menu_background_blur", { ["Text"] = "Background blur", ["Min"] = 0, ["Max"] = 10, ["Default"] = 3, ["Rounding"] = 1, ["Suffix"] = "x", ["Compact"] = true });
 	
 
 		local ScreenGui = Library:CreateInstance("ScreenGui", {
@@ -121,8 +117,8 @@ do
 
 		local BackgroundFrame = Library:CreateInstance("Frame", {
 			["Name"] = "",
-            ["Size"] = udim2_new(1, 0, 1, 0),
-            ["Position"] = udim2_new(0, 0, 0, 0),
+            ["Size"] = UDim2["new"](1, 0, 1, 0),
+            ["Position"] = UDim2["new"](0, 0, 0, 0),
             ["BorderSizePixel"] = 0,
             ["BackgroundColor3"] = Options["menu_background_color"]["Value"],
             ["BackgroundTransparency"] = Options["menu_background_transparency"]["Value"],
@@ -214,7 +210,6 @@ do
 		SaveManager:SetFolder(self["Folder"]);
 		SaveManager:BuildConfigSection(Tab);
 		ThemeManager:ApplyToTab(Tab);
-		--SaveManager:LoadAutoloadConfig()
 	end;
 end;
 
