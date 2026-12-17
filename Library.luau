@@ -4,7 +4,6 @@ end;
 
 
 -- // ( Variables )
-loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Variables.luau"))();
 local Icons = {};
 local InputMouse1 = Enum["UserInputType"]["MouseButton1"];
 local InputMouse2 = Enum["UserInputType"]["MouseButton2"];
