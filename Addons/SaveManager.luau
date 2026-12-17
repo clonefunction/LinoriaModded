@@ -59,7 +59,7 @@ do
 					return;
 				end;
 
-				Options[Idx]:SetValueRGB(color3_fromhex(Object["Value"]), (Options[Idx]["HasTransparency"] and Object["Transparency"]) or (0));
+				Options[Idx]:SetValueRGB(Color3["fromHex"](Object["Value"]), (Options[Idx]["HasTransparency"] and Object["Transparency"]) or (0));
 			end;
 		},
 		["KeyPicker"] = {
