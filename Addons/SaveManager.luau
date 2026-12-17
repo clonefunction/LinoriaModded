@@ -194,9 +194,9 @@ do
 
 		for _, Option in next, Decoded["Objects"] do
 			if (self["Parser"][Option["Type"]]) then
-				coroutine["wrap"](function()
+				task["spawn"](function()
 					self["Parser"][Option["Type"]]["Load"](Option["Idx"], Option);
-				end)();
+				end);
 			end;
 		end;
 
