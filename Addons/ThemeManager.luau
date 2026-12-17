@@ -5,8 +5,8 @@ end;
 
 
 -- // ( Variables )
-loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Variables.luau"))();
 local ThemeManager = {};
+local HttpService = cloneref(game:GetService("HttpService"));
 
 do
 	ThemeManager["Folder"] = "LinoriaModded/Addons";
@@ -31,17 +31,16 @@ do
 
 		local Scheme = Theme[2]
 		for Index, col in next, CustomTheme or Scheme do
-			self["Library"][Index] = color3_fromhex(col);
+			self["Library"][Index] = Color3["fromHex"](col);
 			if not (Options[Index]) then
 				continue;
 			end;
 
-			Options[Index]:SetValueRGB(color3_fromhex(col));
+			Options[Index]:SetValueRGB(Color3["fromHex"](col));
 		end;
 
 		self:ThemeUpdate();
 	end;
-
 
 
 	-- // ( Theme Update )
@@ -92,88 +91,91 @@ do
 
 
 
+	
 	-- // ( Create Theme Manager )
-	function ThemeManager:CreateThemeManager(groupbox)
-		groupbox:AddLabel("Main color"):AddColorPicker("MainColor", { ["Title"] = "Main color", ["Default"] = self["Library"]["MainColor"] });
-		groupbox:AddLabel("Accent color"):AddColorPicker("AccentColor", { ["Title"] = "Accent color", ["Default"] = self["Library"]["AccentColor"] });
-		groupbox:AddLabel("Background color"):AddColorPicker("BackgroundColor", { ["Title"] = "Background color", ["Default"] = self["Library"]["BackgroundColor"] });
-		groupbox:AddLabel("Outline color"):AddColorPicker("OutlineColor", { ["Title"] = "Outline color", ["Default"] = self["Library"]["OutlineColor"] });
-		groupbox:AddLabel("Font color"):AddColorPicker("FontColor", { ["Title"] = "Font color", ["Default"] = self["Library"]["FontColor"] });
+	coroutine["wrap"](function()
+		function ThemeManager:CreateThemeManager(groupbox)
+			groupbox:AddLabel("Main color"):AddColorPicker("MainColor", { ["Title"] = "Main color", ["Default"] = self["Library"]["MainColor"] });
+			groupbox:AddLabel("Accent color"):AddColorPicker("AccentColor", { ["Title"] = "Accent color", ["Default"] = self["Library"]["AccentColor"] });
+			groupbox:AddLabel("Background color"):AddColorPicker("BackgroundColor", { ["Title"] = "Background color", ["Default"] = self["Library"]["BackgroundColor"] });
+			groupbox:AddLabel("Outline color"):AddColorPicker("OutlineColor", { ["Title"] = "Outline color", ["Default"] = self["Library"]["OutlineColor"] });
+			groupbox:AddLabel("Font color"):AddColorPicker("FontColor", { ["Title"] = "Font color", ["Default"] = self["Library"]["FontColor"] });
 
-		local DefaultThemes = {};
-		for Name, Theme in next, self["BuiltInThemes"] do
-			table_insert(DefaultThemes, Name);
-		end;
-
-		table_sort(DefaultThemes, function(a, b)
-			return self["BuiltInThemes"][a][1] < self["BuiltInThemes"][b][1];
-		end);
-
-		groupbox:AddDivider();
-		groupbox:AddDropdown("ThemeManager_ThemeList", { ["Text"] = "Theme list", ["Values"] = DefaultThemes, ["Default"] = 1,
-			["Callback"] = function(Value)
-				self:ApplyTheme(Value);
+			local DefaultThemes = {};
+			for Name, Theme in next, self["BuiltInThemes"] do
+				table["insert"](DefaultThemes, Name);
 			end;
-		});
 
-		groupbox:AddButton({ ["Text"] = "Set as default",
-			["Func"] = function()
-				local Value = Options["ThemeManager_ThemeList"]["Value"];
-				self:SaveDefault(Value);
-				self["Library"]:Notify(string_format("Set default theme to %q", Value));
-			end;
-		});
+			table["sort"](DefaultThemes, function(a, b)
+				return self["BuiltInThemes"][a][1] < self["BuiltInThemes"][b][1];
+			end);
 
-		groupbox:AddDivider();
-		groupbox:AddInput("ThemeManager_CustomThemeName", { ["Text"] = "Custom theme name" });
-		groupbox:AddDropdown("ThemeManager_CustomThemeList", { ["Text"] = "Custom themes", ["Values"] = self:ReloadCustomThemes(), ["AllowNull"] = true, ["Default"] = 1 });
-		groupbox:AddDivider();
-		
-		groupbox:AddButton({ ["Text"] = "Save theme",
-			["Func"] = function() 
-				self:SaveCustomTheme(Options["ThemeManager_CustomThemeName"]["Value"]);
-
-				Options["ThemeManager_CustomThemeList"]:SetValues(self:ReloadCustomThemes());
-				Options["ThemeManager_CustomThemeList"]:SetValue(nil);
-			end;
-		}):AddButton({ ["Text"] = "Load theme",
-			["Func"] = function()
-				self:ApplyTheme(Options["ThemeManager_CustomThemeList"]["Value"]);
-			end;
-		});
-
-		groupbox:AddButton({ ["Text"] = "Refresh list", 
-			["Func"] = function()
-				Options["ThemeManager_CustomThemeList"]:SetValues(self:ReloadCustomThemes());
-				Options["ThemeManager_CustomThemeList"]:SetValue(nil);
-			end;
-		});
-
-		groupbox:AddButton({ ["Text"] = "Set as default", 
-			["Func"] = function()
-				local Value = Options["ThemeManager_CustomThemeList"]["Value"]
-				if (Value == nil) or (Value == "") then
-					return;
+			groupbox:AddDivider();
+			groupbox:AddDropdown("ThemeManager_ThemeList", { ["Text"] = "Theme list", ["Values"] = DefaultThemes, ["Default"] = 1,
+				["Callback"] = function(Value)
+					self:ApplyTheme(Value);
 				end;
+			});
 
-				self:SaveDefault(Value);
-				self.Library:Notify(string_format("Set default theme to %q", Value));
+			groupbox:AddButton({ ["Text"] = "Set as default",
+				["Func"] = function()
+					local Value = Options["ThemeManager_ThemeList"]["Value"];
+					self:SaveDefault(Value);
+					self["Library"]:Notify(string_format("Set default theme to %q", Value));
+				end;
+			});
+
+			groupbox:AddDivider();
+			groupbox:AddInput("ThemeManager_CustomThemeName", { ["Text"] = "Custom theme name" });
+			groupbox:AddDropdown("ThemeManager_CustomThemeList", { ["Text"] = "Custom themes", ["Values"] = self:ReloadCustomThemes(), ["AllowNull"] = true, ["Default"] = 1 });
+			groupbox:AddDivider();
+			
+			groupbox:AddButton({ ["Text"] = "Save theme",
+				["Func"] = function() 
+					self:SaveCustomTheme(Options["ThemeManager_CustomThemeName"]["Value"]);
+
+					Options["ThemeManager_CustomThemeList"]:SetValues(self:ReloadCustomThemes());
+					Options["ThemeManager_CustomThemeList"]:SetValue(nil);
+				end;
+			}):AddButton({ ["Text"] = "Load theme",
+				["Func"] = function()
+					self:ApplyTheme(Options["ThemeManager_CustomThemeList"]["Value"]);
+				end;
+			});
+
+			groupbox:AddButton({ ["Text"] = "Refresh list", 
+				["Func"] = function()
+					Options["ThemeManager_CustomThemeList"]:SetValues(self:ReloadCustomThemes());
+					Options["ThemeManager_CustomThemeList"]:SetValue(nil);
+				end;
+			});
+
+			groupbox:AddButton({ ["Text"] = "Set as default", 
+				["Func"] = function()
+					local Value = Options["ThemeManager_CustomThemeList"]["Value"]
+					if (Value == nil) or (Value == "") then
+						return;
+					end;
+
+					self:SaveDefault(Value);
+					self.Library:Notify(string_format("Set default theme to %q", Value));
+				end;
+			})
+
+			ThemeManager:LoadDefault();
+
+			local function UpdateTheme()
+				self:ThemeUpdate();
 			end;
-		})
 
-		ThemeManager:LoadDefault();
 
-		local function UpdateTheme()
-			self:ThemeUpdate();
+			Options["MainColor"]:OnChanged(UpdateTheme);
+			Options["AccentColor"]:OnChanged(UpdateTheme);
+			Options["BackgroundColor"]:OnChanged(UpdateTheme);
+			Options["OutlineColor"]:OnChanged(UpdateTheme);
+			Options["FontColor"]:OnChanged(UpdateTheme);
 		end;
-
-
-		Options["MainColor"]:OnChanged(UpdateTheme);
-		Options["AccentColor"]:OnChanged(UpdateTheme);
-		Options["BackgroundColor"]:OnChanged(UpdateTheme);
-		Options["OutlineColor"]:OnChanged(UpdateTheme);
-		Options["FontColor"]:OnChanged(UpdateTheme);
-	end;
+	end)();
 
 
 
@@ -228,7 +230,7 @@ do
 				end;
 
 				if (Character == "/") or (Character == "\\") then
-					table_insert(Out, File:sub(Position + 1));
+					table["insert"](Out, File:sub(Position + 1));
 				end;
 			end;
 		end;
@@ -249,11 +251,11 @@ do
 		local Paths = {};
 		local parts = self.Folder:split("/");
 		for Idx = 1, rawlen(parts) do
-			Paths[rawlen(Paths) + 1] = table_concat(parts, "/", 1, Idx);
+			Paths[rawlen(Paths) + 1] = table["concat"](parts, "/", 1, Idx);
 		end;
 
-		table_insert(Paths, self["Folder"] .. "/Themes");
-		table_insert(Paths, self["Folder"] .. "/Settings");
+		table["insert"](Paths, self["Folder"] .. "/Themes");
+		table["insert"](Paths, self["Folder"] .. "/Settings");
 
 		for Idx = 1, rawlen(Paths) do
 			local Str = Paths[Idx]
