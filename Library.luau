@@ -11,11 +11,27 @@ local InputMouse2 = Enum["UserInputType"]["MouseButton2"];
 local InputTouch =  Enum["UserInputType"]["Touch"];
 
 
+local Players = cloneref(game:GetService("Players"));
+local Teams = cloneref(game:GetService("Teams"));
+local LocalPlayer = Players["LocalPlayer"];
+local Mouse = LocalPlayer:GetMouse();
+
+
+local RunService = cloneref(game:GetService("RunService"));
+local RenderStepped = RunService["RenderStepped"];
+
+local InputService = cloneref(game:GetService("UserInputService"));
+local TextService = cloneref(game:GetService("TextService"));
+local TweenService = cloneref(game:GetService("TweenService"));
+local Hui = cloneref(gethui());
+
+local InstanceNew = clonefunction(Instance["new"]);
+
+
 
 
 -- // ( Icon assets )
 do
-
 	local Folder = "LinoriaModded/Assets";
 	if not (isfolder(Folder)) then
         makefolder(Folder);
@@ -48,9 +64,6 @@ do
 end;
 
 
-
-
-local DPIScale = 1;
 local Toggles = {};
 local Options = {};
 local Library = {
@@ -62,13 +75,13 @@ local Library = {
 	["Connections"] = {},
 	["Events"] = {},
 
-	["MainColor"] = color3_fromrgb(24, 24, 24),
-	["AccentColor"] = color3_fromrgb(200, 200, 200),
-	["BackgroundColor"] = color3_fromrgb(20, 20, 20),
-	["OutlineColor"] = color3_fromrgb(31, 31, 31),
-	["RiskColor"] = color3_fromrgb(255, 50, 50),
-	["FontColor"] = color3_fromrgb(255, 255, 255),
-	["Black"] = color3_new(0, 0, 0);
+	["MainColor"] = Color3["fromRGB"](24, 24, 24),
+	["AccentColor"] = Color3["fromRGB"](200, 200, 200),
+	["BackgroundColor"] = Color3["fromRGB"](20, 20, 20),
+	["OutlineColor"] = Color3["fromRGB"](31, 31, 31),
+	["RiskColor"] = Color3["fromRGB"](255, 50, 50),
+	["FontColor"] = Color3["fromRGB"](255, 255, 255),
+	["Black"] = Color3["new"](0, 0, 0);
 
 	["Font"] = Enum["Font"]["Code"],
 	["Mobile"] = (InputService["TouchEnabled"] and not InputService["MouseEnabled"]),
@@ -96,7 +109,7 @@ getgenv()["Options"] = Options;
 function Library:CreateInstance(Class, Properties)
 	local Instance = Class;
 	if (typeof(Class) == "string") then
-		Instance = instance_new(Class);
+		Instance = InstanceNew(Class);
 	end;
 
 	if (typeof(Properties) == "table") then
@@ -133,37 +146,37 @@ function Library:CreateConnection(Signal, Callback)
 	end;
 
     local Connection = Signal:Connect(Callback);
-    Library["Connections"][rawlen(Library["Connections"]) + 1] = Connection;
-
     return Connection;
 end;
 
 
-function Library:MouseIsOverFrame(Frame, Input)
-    local Position = Mouse;
-    if (Library["Mobile"] and Input) then 
-        Position = Input["Position"];
-    end;
+coroutine["wrap"](function()
+	function Library:MouseIsOverFrame(Frame, Input)
+		local Position = Mouse;
+		if (Library["Mobile"] and Input) then 
+			Position = Input["Position"];
+		end;
 
-	local AbsolutePosition = Frame["AbsolutePosition"];
-	local AbsoluteSize = Frame["AbsoluteSize"];
-    if (Position["X"] >= AbsolutePosition["X"] and Position["X"] <= AbsolutePosition["X"] + AbsoluteSize["X"] and Position["Y"] >= AbsolutePosition["Y"] and Position["Y"] <= AbsolutePosition["Y"] + AbsoluteSize["Y"]) then
-        return true;
-    end;
+		local AbsolutePosition = Frame["AbsolutePosition"];
+		local AbsoluteSize = Frame["AbsoluteSize"];
+		if (Position["X"] >= AbsolutePosition["X"] and Position["X"] <= AbsolutePosition["X"] + AbsoluteSize["X"] and Position["Y"] >= AbsolutePosition["Y"] and Position["Y"] <= AbsolutePosition["Y"] + AbsoluteSize["Y"]) then
+			return true;
+		end;
 
-    return false;
-end;
+		return false;
+	end;
 
 
-function Library:MouseIsOverOpenedFrame(Input)
-    for Frame in next, Library["OpenedFrames"] do
-        if (Library:MouseIsOverFrame(Frame, Input)) then
-            return true;
-        end;
-    end;
+	function Library:MouseIsOverOpenedFrame(Input)
+		for Frame in next, Library["OpenedFrames"] do
+			if (Library:MouseIsOverFrame(Frame, Input)) then
+				return true;
+			end;
+		end;
 
-    return false;
-end;
+		return false;
+	end;
+end)();
 
 
 
@@ -178,7 +191,7 @@ local ScreenGui = Library:CreateInstance("ScreenGui", {
 local function GetPlayersString()
 	local PlayerList = Players:GetPlayers();
 
-	for i = 1, #PlayerList do
+	for i = 1, rawlen(PlayerList) do
 		PlayerList[i] = PlayerList[i].Name;
 	end;
 
@@ -261,333 +274,335 @@ end;
 
 
 -- // ( Make Draggable )
-function Library:MakeDraggable(Instance, Cutoff)
-	Instance["Active"] = true;
+coroutine["wrap"](function()
+	function Library:MakeDraggable(Instance, Cutoff)
+		Instance["Active"] = true;
 
 
-	local function OnInputBegan(Input)
-		local InputType = Input["UserInputType"];
-		if (InputType == InputMouse1) or (InputType == InputTouch) then
-			if (Library["CantDrag"]) then
-				return;
-			end;
+		local function OnInputBegan(Input)
+			local InputType = Input["UserInputType"];
+			if (InputType == InputMouse1) or (InputType == InputTouch) then
+				if (Library["CantDrag"]) then
+					return;
+				end;
 
-			local AbsolutePosition = Instance["AbsolutePosition"];
-			local Position = vector2_new(Mouse["X"] - AbsolutePosition["X"], Mouse["Y"] - AbsolutePosition["Y"]);
-			if Position["Y"] > (Cutoff or 40) then
-				return;
-			end;
+				local AbsolutePosition = Instance["AbsolutePosition"];
+				local Position = Vector2["new"](Mouse["X"] - AbsolutePosition["X"], Mouse["Y"] - AbsolutePosition["Y"]);
+				if Position["Y"] > (Cutoff or 40) then
+					return;
+				end;
 
-			while (InputService:IsMouseButtonPressed(InputMouse1 or InputTouch)) do
-				local Size = Instance["Size"];
-				local AnchorPoint = Instance["AnchorPoint"];
-				Instance["Position"] = udim2_new(0, Mouse["X"] - Position["X"] + (Size["X"]["Offset"] * AnchorPoint["X"]), 0, Mouse["Y"] - Position["Y"] + (Size["Y"]["Offset"] * AnchorPoint["Y"]));
+				while (InputService:IsMouseButtonPressed(InputMouse1 or InputTouch)) do
+					local Size = Instance["Size"];
+					local AnchorPoint = Instance["AnchorPoint"];
+					Instance["Position"] = UDim2["new"](0, Mouse["X"] - Position["X"] + (Size["X"]["Offset"] * AnchorPoint["X"]), 0, Mouse["Y"] - Position["Y"] + (Size["Y"]["Offset"] * AnchorPoint["Y"]));
 
-				RenderStepped:Wait();
+					RenderStepped:Wait();
+				end;
 			end;
 		end;
+
+		Library:CreateConnection(Instance["InputBegan"], OnInputBegan);
 	end;
 
-	Library:CreateConnection(Instance["InputBegan"], OnInputBegan);
-end;
+
+	-- // ( Make Draggable Outline )
+	local DraggingGui = Library:CreateInstance("ScreenGui", {
+		["Name"] = "",
+		["Parent"] = Hui
+	});
 
 
--- // ( Make Draggable Outline )
-local DraggingGui = Library:CreateInstance("ScreenGui", {
-	["Name"] = "",
-	["Parent"] = Hui
-});
+	function Library:MakeDraggableOutline(Instance, Cutoff)
+		Instance["Active"] = true;
+
+		local function OnInputBegan(Input)
+			local InputType = Input["UserInputType"];
+			if (InputType == InputMouse1) then
+				if (Library["CantDrag"]) then
+					return;
+				end;
+
+				local Position = Vector2["new"](Mouse["X"] - Instance["AbsolutePosition"]["X"], Mouse["Y"] - Instance["AbsolutePosition"]["Y"]);
+				if Position["Y"] > (Cutoff or 40) then
+					return;
+				end;
+
+				local Frame = Library:CreateInstance("Frame", {
+					["Parent"] = DraggingGui,
+					["AnchorPoint"] = Instance["AnchorPoint"],
+					["BackgroundTransparency"] = 1,
+					["Size"] = Instance["Size"],
+					["Position"] = Instance["Position"]
+				});
+
+				local UIStroke = Library:CreateInstance("UIStroke", {
+					["Name"] = "",
+					["Parent"] = Frame,
+					["Color"] = Library["AccentColor"]
+				});
+
+				Library["Dragging"] = true;
 
 
-function Library:MakeDraggableOutline(Instance, Cutoff)
-	Instance["Active"] = true;
+				while (InputService:IsMouseButtonPressed(Enum["UserInputType"]["MouseButton1"])) do
+					Frame["Position"] = UDim2["new"](
+						0,
+						Mouse["X"] - Position["X"] + (Instance["Size"]["X"]["Offset"] * Instance["AnchorPoint"]["X"]),
+						0,
+						Mouse["Y"] - Position["Y"] + (Instance["Size"]["Y"]["Offset"] * Instance["AnchorPoint"]["Y"])
+					);
 
-	local function OnInputBegan(Input)
-		local InputType = Input["UserInputType"];
-		if (InputType == InputMouse1) then
-			if (Library["CantDrag"]) then
-				return;
+					UIStroke["Color"] = Library["AccentColor"];
+					
+					RenderStepped:Wait();
+				end;
+
+
+				Instance["Position"] = UDim2["new"](0, Mouse["X"] - Position["X"] + (Instance["Size"]["X"]["Offset"] * Instance["AnchorPoint"]["X"]), 0, Mouse["Y"] - Position["Y"] + (Instance["Size"]["Y"]["Offset"] * Instance["AnchorPoint"]["Y"]));
+				Frame:Destroy();
+
+				Library["Dragging"] = false;
+			elseif (InputType == InputTouch) then
+				if (Library["CantDrag"]) then
+					return;
+				end;
+
+				local Position = Vector2["new"](Mouse["X"] - Instance["AbsolutePosition"]["X"], Mouse["Y"] - Instance["AbsolutePosition"]["Y"]);
+				if Position["Y"] > (Cutoff or 40) then
+					return;
+				end;
+
+
+				local Frame = Library:CreateInstance("Frame", {
+					["Name"] = "",
+					["Parent"] = DraggingGui,
+					["AnchorPoint"] = Instance["AnchorPoint"],
+					["BackgroundTransparency"] = 1,
+					["Size"] = Instance["Size"],
+					["Position"] = Instance["Position"]
+				});
+
+				local UIStroke = Library:CreateInstance("UIStroke", {
+					["Name"] = "",
+					["Parent"] = Frame,
+					["Color"] = Library["AccentColor"]
+				});
+
+
+				local Dragging = true;
+				local InputConnection = nil;
+				Library["Dragging"] = true;
+
+
+				local function OnInputChanged()
+					local InputState = Input["UserInputState"];
+					if (InputState == Enum["UserInputState"]["End"]) then
+						Dragging = nil;
+					end;
+				end;
+
+
+				InputConnection = Library:CreateConnection(Input["Changed"], OnInputChanged);
+
+				while (Dragging) do
+					Frame["Position"] = UDim2["new"](
+						0,
+						Mouse["X"] - Position["X"] + (Instance["Size"]["X"]["Offset"] * Instance["AnchorPoint"]["X"]),
+						0,
+						Mouse["Y"] - Position["Y"] + (Instance["Size"]["Y"]["Offset"] * Instance["AnchorPoint"]["Y"])
+					);
+
+					UIStroke["Color"] = Library["AccentColor"]
+
+					RenderStepped:Wait();
+				end;
+
+				Instance["Position"] = Frame["Position"];
+
+				if (InputConnection) then
+					InputConnection:Disconnect();
+					InputConnection = nil;
+				end;
+
+				Frame:Destroy();
+
+				Library["Dragging"] = false;
 			end;
+		end;
 
-			local Position = vector2_new(Mouse["X"] - Instance["AbsolutePosition"]["X"], Mouse["Y"] - Instance["AbsolutePosition"]["Y"]);
-			if Position["Y"] > (Cutoff or 40) then
-				return;
+
+		Library:CreateConnection(Instance["InputBegan"], OnInputBegan);
+	end;
+
+
+
+	-- // ( Make resizable )
+	function Library:MakeResizable(Instance, MinSize)
+		Instance["Active"] = true;
+		
+		local DraggingFrame = nil;
+		local Frame = Library:CreateInstance("Frame", {
+			["Name"] = "",
+			["SizeConstraint"] = Enum["SizeConstraint"]["RelativeXX"],
+			["BackgroundColor3"] = Color3["new"](0, 0, 0),
+			["BackgroundTransparency"] = 1,
+			["BorderSizePixel"] = 0,
+			["Size"] = UDim2["new"](0, 30, 0, 30),
+			["Position"] = UDim2["new"](1, -30, 1, -30),
+			["Visible"] = true,
+			["ClipsDescendants"] = true,
+			["ZIndex"] = 1,
+			["Parent"] = Instance
+		});
+
+		local Image = Library:CreateInstance("ImageButton", {
+			["Name"] = "",
+			["BackgroundColor3"] = Library["AccentColor"],
+			["BackgroundTransparency"] = 1,
+			["BorderSizePixel"] = 0,
+			["Size"] = UDim2["new"](2, 0, 2, 0),
+			["Position"] = UDim2["new"](1, -30, 1, -30),
+			["ZIndex"] = 2,
+			["Parent"] = Frame
+		});
+
+		local Corner = Library:CreateInstance("UICorner", {
+			["Name"] = "",
+			["CornerRadius"] = UDim["new"](0.5, 0);
+			["Parent"] = Image;
+		});
+
+		Library:AddToRegistry(Image, {
+			["BackgroundColor3"] = "AccentColor"
+		});
+
+		local Stroke = Library:CreateInstance("UIStroke", {
+			["Color"] = Library["AccentColor"]
+		});
+
+		Frame["Size"] = UDim2["fromOffset"](25, 25);
+		Frame["Position"] = UDim2["new"](1, -25, 1, -25);
+		MinSize = (MinSize) or (Library["MinSize"]);
+
+		local OffsetPos = nil;
+		Frame["Parent"] = Instance;
+
+		local function FinishResize(Transparency)
+			Image["Position"] = UDim2["new"]();
+			Image["Size"] = UDim2["new"](2, 0, 2, 0);
+			Image["Parent"] = Frame;
+			Image["BackgroundTransparency"] = Transparency;
+			Corner["Parent"] = Image;
+			OffsetPos = nil;
+
+			if (DraggingFrame) then
+				Stroke["Parent"] = nil;
+				Instance["Size"] = DraggingFrame["Size"];
+				Instance["Visible"] = true;
+
+				DraggingFrame:Destroy();
 			end;
-
-			local Frame = Library:CreateInstance("Frame", {
-				["Parent"] = DraggingGui,
-				["AnchorPoint"] = Instance["AnchorPoint"],
-				["BackgroundTransparency"] = 1,
-				["Size"] = Instance["Size"],
-				["Position"] = Instance["Position"]
-			});
-
-			local UIStroke = Library:CreateInstance("UIStroke", {
-				["Name"] = "",
-				["Parent"] = Frame,
-				["Color"] = Library["AccentColor"]
-			});
-
-			Library["Dragging"] = true;
+		end;
 
 
-			while (InputService:IsMouseButtonPressed(Enum["UserInputType"]["MouseButton1"])) do
-				Frame["Position"] = udim2_new(
-					0,
-					Mouse["X"] - Position["X"] + (Instance["Size"]["X"]["Offset"] * Instance["AnchorPoint"]["X"]),
-					0,
-					Mouse["Y"] - Position["Y"] + (Instance["Size"]["Y"]["Offset"] * Instance["AnchorPoint"]["Y"])
-				);
+		if not (Library["Mobile"]) then
+			Library:CreateConnection(Image["MouseButton1Down"], function()
+				if (OffsetPos) then
+					return;
+				end;
 
-				UIStroke["Color"] = Library["AccentColor"];
+				OffsetPos = Vector2["new"](Mouse["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Mouse["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
+				DraggingFrame = Library:CreateInstance("Frame", {
+					["Name"] = "",
+					["BackgroundTransparency"] = 1,
+					["AnchorPoint"] = Instance["AnchorPoint"],
+					["Position"] = Instance["Position"],
+					["Size"] = Instance["Size"],
+					["Parent"] = ScreenGui
+				});
+
+				Stroke["Parent"] = DraggingFrame;
+				Stroke["Color"] = Library["AccentColor"];
+				Image["BackgroundTransparency"] = 1;
+				Image["Size"] = UDim2["fromOffset"](ScreenGui["AbsoluteSize"]["X"], ScreenGui["AbsoluteSize"]["Y"]);
+				Image["Position"] = UDim2["new"]();
+				Corner["Parent"] = nil;
+				Image["Parent"] = ScreenGui;
+				Instance["Visible"] = false;
+			end);
+
+
+			Library:CreateConnection(Image["MouseMoved"], function()
+				if not (OffsetPos) then
+					return;
+				end;
+
+				local MousePos = Vector2["new"](Mouse["X"] - OffsetPos["X"], Mouse["Y"] - OffsetPos["Y"]);
+				local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
+
+				DraggingFrame["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
+			end);
+
+			Library:CreateConnection(Image["MouseButton1Up"], function()
+				FinishResize(0.5);
+			end);
+		else
+			Library:CreateConnection(Image["InputBegan"], function(Input)
+				local InputType = Input["UserInputType"];
+				if (InputType ~= InputTouch) then
+					return;
+				end;
+
+				if (OffsetPos) then
+					return;
+				end;
+
+				OffsetPos = Vector2["new"](Input["Position"]["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Input["Position"]["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
+				DraggingFrame = Library:CreateInstance("Frame", {
+					["Name"] = "",
+					["BackgroundTransparency"] = 1,
+					["AnchorPoint"] = Instance["AnchorPoint"],
+					["Position"] = Instance["Position"],
+					["Size"] = Instance["Size"],
+					["Parent"] = ScreenGui
+				});
+
+				Stroke["Parent"] = DraggingFrame;
+				Stroke["Color"] = Library["AccentColor"];
+				Instance["Visible"] = false;
+			end);
+
+			
+			Library:CreateConnection(Image["InputChanged"], function(Input)
+				local InputType = Input["UserInputType"];
+				if (InputType ~= InputTouch) then
+					return;
+				end;
 				
-				RenderStepped:Wait();
-			end;
+				if not (OffsetPos) then
+					return;
+				end;
+
+				local MousePos = Vector2["new"](Input["Position"]["X"] - OffsetPos["X"], Input["Position"]["Y"] - OffsetPos["Y"]);
+				local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
+				DraggingFrame["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
+			end);
 
 
-			Instance["Position"] = udim2_new(0, Mouse["X"] - Position["X"] + (Instance["Size"]["X"]["Offset"] * Instance["AnchorPoint"]["X"]), 0, Mouse["Y"] - Position["Y"] + (Instance["Size"]["Y"]["Offset"] * Instance["AnchorPoint"]["Y"]));
-			Frame:Destroy();
+			Library:CreateConnection(Image["InputEnded"], function(Input)
+				local InputType = Input["UserInputType"];
+				if (InputType ~= InputTouch) then
+					return;
+				end;
 
-			Library["Dragging"] = false;
-		elseif (InputType == InputTouch) then
-			if (Library["CantDrag"]) then
-				return;
-			end;
-
-			local Position = vector2_new(Mouse["X"] - Instance["AbsolutePosition"]["X"], Mouse["Y"] - Instance["AbsolutePosition"]["Y"]);
-			if Position["Y"] > (Cutoff or 40) then
-				return;
-			end;
-
-
-			local Frame = Library:CreateInstance("Frame", {
-				["Name"] = "",
-				["Parent"] = DraggingGui,
-				["AnchorPoint"] = Instance["AnchorPoint"],
-				["BackgroundTransparency"] = 1,
-				["Size"] = Instance["Size"],
-				["Position"] = Instance["Position"]
-			});
-
-			local UIStroke = Library:CreateInstance("UIStroke", {
-				["Name"] = "",
-				["Parent"] = Frame,
-				["Color"] = Library["AccentColor"]
-			});
-
-
-			local Dragging = true;
-            local InputConnection = nil;
-			Library["Dragging"] = true;
-
-
-			local function OnInputChanged()
-				local InputState = Input["UserInputState"];
-				if (InputState == Enum["UserInputState"]["End"]) then
-                    Dragging = nil;
-                end;
-			end;
-
-
-            InputConnection = Library:CreateConnection(Input["Changed"], OnInputChanged);
-
-            while (Dragging) do
-				Frame["Position"] = udim2_new(
-					0,
-					Mouse["X"] - Position["X"] + (Instance["Size"]["X"]["Offset"] * Instance["AnchorPoint"]["X"]),
-					0,
-					Mouse["Y"] - Position["Y"] + (Instance["Size"]["Y"]["Offset"] * Instance["AnchorPoint"]["Y"])
-				);
-
-                UIStroke["Color"] = Library["AccentColor"]
-
-                RenderStepped:Wait();
-            end;
-
-            Instance["Position"] = Frame["Position"];
-
-            if (InputConnection) then
-                InputConnection:Disconnect();
-				InputConnection = nil;
-            end;
-
-            Frame:Destroy();
-
-            Library["Dragging"] = false;
+				FinishResize(0.5);
+			end);
 		end;
+
+		FinishResize(0.5);
 	end;
-
-
-	Library:CreateConnection(Instance["InputBegan"], OnInputBegan);
-end;
-
-
-
--- // ( Make resizable )
-function Library:MakeResizable(Instance, MinSize)
-    Instance["Active"] = true;
-    
-    local DraggingFrame = nil;
-    local Frame = Library:CreateInstance("Frame", {
-        ["Name"] = "",
-        ["SizeConstraint"] = Enum["SizeConstraint"]["RelativeXX"],
-        ["BackgroundColor3"] = Color3["new"](0, 0, 0),
-        ["BackgroundTransparency"] = 1,
-        ["BorderSizePixel"] = 0,
-        ["Size"] = UDim2["new"](0, 30, 0, 30),
-        ["Position"] = UDim2["new"](1, -30, 1, -30),
-        ["Visible"] = true,
-        ["ClipsDescendants"] = true,
-        ["ZIndex"] = 1,
-        ["Parent"] = Instance
-    });
-
-    local Image = Library:CreateInstance("ImageButton", {
-        ["Name"] = "",
-        ["BackgroundColor3"] = Library["AccentColor"],
-        ["BackgroundTransparency"] = 1,
-        ["BorderSizePixel"] = 0,
-        ["Size"] = UDim2["new"](2, 0, 2, 0),
-        ["Position"] = UDim2["new"](1, -30, 1, -30),
-        ["ZIndex"] = 2,
-        ["Parent"] = Frame
-    });
-
-    local Corner = Library:CreateInstance("UICorner", {
-        ["Name"] = "",
-        ["CornerRadius"] = UDim["new"](0.5, 0);
-        ["Parent"] = Image;
-    });
-
-    Library:AddToRegistry(Image, {
-        ["BackgroundColor3"] = "AccentColor"
-    });
-
-    local Stroke = Library:CreateInstance("UIStroke", {
-        ["Color"] = Library["AccentColor"]
-    });
-
-    Frame["Size"] = UDim2["fromOffset"](25, 25);
-    Frame["Position"] = UDim2["new"](1, -25, 1, -25);
-    MinSize = (MinSize) or (Library["MinSize"]);
-
-    local OffsetPos = nil;
-    Frame["Parent"] = Instance;
-
-    local function FinishResize(Transparency)
-        Image["Position"] = UDim2["new"]();
-        Image["Size"] = UDim2["new"](2, 0, 2, 0);
-        Image["Parent"] = Frame;
-        Image["BackgroundTransparency"] = Transparency;
-        Corner["Parent"] = Image;
-        OffsetPos = nil;
-
-        if (DraggingFrame) then
-            Stroke["Parent"] = nil;
-            Instance["Size"] = DraggingFrame["Size"];
-            Instance["Visible"] = true;
-
-            DraggingFrame:Destroy();
-        end;
-    end;
-
-
-    if not (Library["Mobile"]) then
-        Library:CreateConnection(Image["MouseButton1Down"], function()
-            if (OffsetPos) then
-                return;
-            end;
-
-            OffsetPos = Vector2["new"](Mouse["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Mouse["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
-            DraggingFrame = Library:CreateInstance("Frame", {
-                ["Name"] = "",
-                ["BackgroundTransparency"] = 1,
-                ["AnchorPoint"] = Instance["AnchorPoint"],
-                ["Position"] = Instance["Position"],
-                ["Size"] = Instance["Size"],
-                ["Parent"] = ScreenGui
-            });
-
-            Stroke["Parent"] = DraggingFrame;
-            Stroke["Color"] = Library["AccentColor"];
-            Image["BackgroundTransparency"] = 1;
-            Image["Size"] = UDim2["fromOffset"](ScreenGui["AbsoluteSize"]["X"], ScreenGui["AbsoluteSize"]["Y"]);
-            Image["Position"] = UDim2["new"]();
-            Corner["Parent"] = nil;
-            Image["Parent"] = ScreenGui;
-            Instance["Visible"] = false;
-        end);
-
-
-        Library:CreateConnection(Image["MouseMoved"], function()
-            if not (OffsetPos) then
-                return;
-            end;
-
-            local MousePos = Vector2["new"](Mouse["X"] - OffsetPos["X"], Mouse["Y"] - OffsetPos["Y"]);
-            local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
-
-            DraggingFrame["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
-        end);
-
-        Library:CreateConnection(Image["MouseButton1Up"], function()
-            FinishResize(0.5);
-        end);
-    else
-        Library:CreateConnection(Image["InputBegan"], function(Input)
-            local InputType = Input["UserInputType"];
-            if (InputType ~= InputTouch) then
-                return;
-            end;
-
-            if (OffsetPos) then
-                return;
-            end;
-
-            OffsetPos = Vector2["new"](Input["Position"]["X"] - (Instance["AbsolutePosition"]["X"] + Instance["AbsoluteSize"]["X"]), Input["Position"]["Y"] - (Instance["AbsolutePosition"]["Y"] + Instance["AbsoluteSize"]["Y"]));
-            DraggingFrame = Library:CreateInstance("Frame", {
-                ["Name"] = "",
-                ["BackgroundTransparency"] = 1,
-                ["AnchorPoint"] = Instance["AnchorPoint"],
-                ["Position"] = Instance["Position"],
-                ["Size"] = Instance["Size"],
-                ["Parent"] = ScreenGui
-            });
-
-            Stroke["Parent"] = DraggingFrame;
-            Stroke["Color"] = Library["AccentColor"];
-            Instance["Visible"] = false;
-        end);
-
-        
-        Library:CreateConnection(Image["InputChanged"], function(Input)
-            local InputType = Input["UserInputType"];
-            if (InputType ~= InputTouch) then
-                return;
-            end;
-            
-            if not (OffsetPos) then
-                return;
-            end;
-
-            local MousePos = Vector2["new"](Input["Position"]["X"] - OffsetPos["X"], Input["Position"]["Y"] - OffsetPos["Y"]);
-            local FinalSize = Vector2["new"](math["clamp"](MousePos["X"] - Instance["AbsolutePosition"]["X"], MinSize["X"], math["huge"]), math["clamp"](MousePos["Y"] - Instance["AbsolutePosition"]["Y"], MinSize["Y"], math["huge"]));
-            DraggingFrame["Size"] = UDim2["fromOffset"](FinalSize["X"], FinalSize["Y"]);
-        end);
-
-
-        Library:CreateConnection(Image["InputEnded"], function(Input)
-            local InputType = Input["UserInputType"];
-            if (InputType ~= InputTouch) then
-                return;
-            end;
-
-            FinishResize(0.5);
-        end);
-    end;
-
-    FinishResize(0.5);
-end;
+end)();
 
 
 
@@ -735,16 +750,6 @@ function Library:RemoveFromRegistry(Instance)
 end;
 
 function Library:UpdateColorsUsingRegistry()
-	-- TODO: Could have an 'active' list of objects
-	-- where the active list only contains Visible objects.
-
-	-- IMPL: Could setup .Changed events on the AddToRegistry function
-	-- that listens for the 'Visible' propert being changed.
-	-- Visible: true => Add to active list, and call UpdateColors function
-	-- Visible: false => Remove from active list.
-
-	-- The above would be especially efficient for a rainbow menu color or live color-changing.
-
 	for Idx, Object in next, Library.Registry do
 		for Property, ColorIdx in next, Object.Properties do
 			if type(ColorIdx) == 'string' then
@@ -1379,11 +1384,11 @@ do
 				while (InputService:IsMouseButtonPressed(InputMouse1 or InputTouch)) do
 					local MinX = SatVibMap["AbsolutePosition"]["X"];
 					local MaxX = MinX + SatVibMap["AbsoluteSize"]["X"];
-					local MouseX = math_clamp(Mouse["X"], MinX, MaxX);
+					local MouseX = math["clamp"](Mouse["X"], MinX, MaxX);
 
 					local MinY = SatVibMap["AbsolutePosition"]["Y"];
 					local MaxY = MinY + SatVibMap["AbsoluteSize"]["Y"];
-					local MouseY = math_clamp(Mouse["Y"], MinY, MaxY);
+					local MouseY = math["clamp"](Mouse["Y"], MinY, MaxY);
 
 					ColorPicker["Sat"] = (MouseX - MinX) / (MaxX - MinX);
 					ColorPicker["Vib"] = 1 - ((MouseY - MinY) / (MaxY - MinY));
@@ -1403,7 +1408,7 @@ do
 				while (InputService:IsMouseButtonPressed(InputMouse1 or InputTouch)) do
 					local MinY = HueSelectorInner["AbsolutePosition"]["Y"];
 					local MaxY = MinY + HueSelectorInner["AbsoluteSize"]["Y"];
-					local MouseY = math_clamp(Mouse["Y"], MinY, MaxY);
+					local MouseY = math["clamp"](Mouse["Y"], MinY, MaxY);
 
 
 					ColorPicker["Hue"] = ((MouseY - MinY) / (MaxY - MinY));
@@ -1445,7 +1450,7 @@ do
 					while (InputService:IsMouseButtonPressed(InputMouse1 or InputTouch)) do
 						local MinX = TransparencyBoxInner["AbsolutePosition"]["X"];
 						local MaxX = MinX + TransparencyBoxInner["AbsoluteSize"]["X"];
-						local MouseX = math_clamp(Mouse["X"], MinX, MaxX);
+						local MouseX = math["clamp"](Mouse["X"], MinX, MaxX);
 
 
 						ColorPicker["Transparency"] = 1 - ((MouseX - MinX) / (MaxX - MinX));
@@ -2979,7 +2984,7 @@ do
 
                 while (InputService:IsMouseButtonPressed(InputMouse1 or InputTouch)) do
                     local NewMouseX = Mouse["X"];
-                    local Offset = math_clamp(SizeX + (NewMouseX - MouseX) + Diff, 0, Slider["MaxSize"]); -- what in tarnation are these variable names
+                    local Offset = math["clamp"](SizeX + (NewMouseX - MouseX) + Diff, 0, Slider["MaxSize"]); -- what in tarnation are these variable names
                     local XScale = Library:MapValue(Offset, 0, Slider["MaxSize"], 0, 1); -- // + vouch had to rename them
 
                     local NewValue = Slider:GetValueFromXScale(XScale);
@@ -3462,7 +3467,7 @@ do
 				local AbsolutePosition = ListOuter["AbsolutePosition"];
 				local AbsoluteSize = ListOuter["AbsoluteSize"];
                 if (Mouse["X"] < AbsolutePosition["X"]) or (Mouse["X"] > AbsolutePosition["X"] + AbsoluteSize["X"])
-                    or (Mouse["Y"] < (AbsolutePosition["Y"] - (20 * DPIScale) - 1)) or (Mouse["Y"] > AbsolutePosition["Y"] + AbsoluteSize["Y"]) then
+                    or (Mouse["Y"] < (AbsolutePosition["Y"] - (20) - 1)) or (Mouse["Y"] > AbsolutePosition["Y"] + AbsoluteSize["Y"]) then
 
                     Dropdown:CloseDropdown();
                 end;
@@ -3522,6 +3527,8 @@ do
 
 		return Dropdown;
 	end;
+
+
 
 	function Funcs:AddDependencyBox()
 		local Depbox = {
@@ -3618,15 +3625,15 @@ do
 
 	Library["NotificationArea"] = Library:CreateInstance("Frame", {
 		["BackgroundTransparency"] = 1,
-		["AnchorPoint"] = vector2_new(0.5, 0),
-		["Position"] = udim2_new(0.5, 0, 0.35, 0),
-		["Size"] = udim2_new(0, 300, 0, 200),
+		["AnchorPoint"] = Vector2["new"](0.5, 0),
+		["Position"] = UDim2["new"](0.5, 0, 0.35, 0),
+		["Size"] = UDim2["new"](0, 300, 0, 200),
 		["ZIndex"] = 100,
 		["Parent"] = ScreenGui
 	});
 
 	Library:CreateInstance("UIListLayout", {
-		["Padding"] = udim_new(0, 4),
+		["Padding"] = UDim["new"](0, 4),
 		["FillDirection"] = Enum["FillDirection"]["Vertical"],
 		["HorizontalAlignment"] = Enum["HorizontalAlignment"]["Center"],
 		["SortOrder"] = Enum["SortOrder"]["LayoutOrder"],
@@ -3792,16 +3799,16 @@ end;
 local NotificationClone = nil;
 local NotifySettings = {
 	["BarPosition"] = {
-		["Top"] = udim2_new(0, -1, 0, 0),
-		["Left"] = udim2_new(0, -1, 0, -1),
-		["Right"] = udim2_new(1, -2, 0, -1),
-		["Bottom"] = udim2_new(0, -1, 1, -2)
+		["Top"] = UDim2["new"](0, -1, 0, 0),
+		["Left"] = UDim2["new"](0, -1, 0, -1),
+		["Right"] = UDim2["new"](1, -2, 0, -1),
+		["Bottom"] = UDim2["new"](0, -1, 1, -2)
 	},
 	["BarSize"] = {
-		["Top"] = udim2_new(1, 3, 0, 2),
-		["Left"] = udim2_new(0, 3, 1, 2),
-		["Right"] = udim2_new(0, 3, 1, 2),
-		["Bottom"] = udim2_new(1, 3, 0, 2)
+		["Top"] = UDim2["new"](1, 3, 0, 2),
+		["Left"] = UDim2["new"](0, 3, 1, 2),
+		["Right"] = UDim2["new"](0, 3, 1, 2),
+		["Bottom"] = UDim2["new"](1, 3, 0, 2)
 	};
 };
 
@@ -3826,8 +3833,8 @@ end;
 
 do
 	local NotifyOuter = Library:CreateInstance("Frame", {
-		["BorderColor3"] = color3_new(0, 0, 0),
-		["Position"] = udim2_new(0, 100, 0, 10),
+		["BorderColor3"] = Color3["new"](0, 0, 0),
+		["Position"] = UDim2["new"](0, 100, 0, 10),
 		["ClipsDescendants"] = true,
 		["ZIndex"] = 100
 	});
@@ -3836,17 +3843,17 @@ do
 	local NotifyInner = Library:CreateInstance("Frame", {
 		["Name"] = "Inner",
 		["BorderMode"] = Enum["BorderMode"]["Inset"],
-		["Size"] = udim2_new(1, 0, 1, 0),
+		["Size"] = UDim2["new"](1, 0, 1, 0),
 		["ZIndex"] = 101,
 		["Parent"] = NotifyOuter
 	});
 
 	local InnerFrame = Library:CreateInstance("Frame", {
 		["Name"] = "InnerFrame",
-		["BackgroundColor3"] = color3_new(1, 1, 1),
+		["BackgroundColor3"] = Color3["new"](1, 1, 1),
 		["BorderSizePixel"] = 0,
-		["Position"] = udim2_new(0, 1, 0, 1),
-		["Size"] = udim2_new(1, -2, 1, -2),
+		["Position"] = UDim2["new"](0, 1, 0, 1),
+		["Size"] = UDim2["new"](1, -2, 1, -2),
 		["ZIndex"] = 102,
 		["Parent"] = NotifyInner
 	});
@@ -3859,8 +3866,8 @@ do
 
 	local NotifyLabel = Library:CreateLabel({
 		["Name"] = "Label";
-		["Position"] = udim2_new(0, 4, 0, 0);
-		["Size"] = udim2_new(1, -4, 1, 0);
+		["Position"] = UDim2["new"](0, 4, 0, 0);
+		["Size"] = UDim2["new"](1, -4, 1, 0);
 		["TextXAlignment"] = Enum["TextXAlignment"]["Left"];
 		["TextSize"] = 14;
 		["ZIndex"] = 103;
@@ -3912,8 +3919,8 @@ function Library:Notify(Text, Time)
 
 	local NotifyOuter = NotificationClone:Clone();
 	NotifyOuter["BackgroundColor3"] = MainColor;
-	NotifyOuter["Name"] = string_char(256 - math_max(1, rawlen(Text) % 256));
-	NotifyOuter["Size"] = udim2_new(0, 0, 0, YSize);
+	NotifyOuter["Name"] = string["char"](256 - math["max"](1, rawlen(Text) % 256));
+	NotifyOuter["Size"] = UDim2["new"](0, 0, 0, YSize);
 	NotifyOuter["Transparency"] = Transparency;
 
 
@@ -3927,9 +3934,9 @@ function Library:Notify(Text, Time)
 	InnerFrame["Transparency"] = Transparency;
 
 	local Gradient = InnerFrame["Gradient"];
-	Gradient["Color"] = color_sequence_new({
-		color_sequence_keypoint_new(0, Library:GetDarkerColor(MainColor)),
-		color_sequence_keypoint_new(1, MainColor)
+	Gradient["Color"] = ColorSequence["new"]({
+		ColorSequenceKeypoint["new"](0, Library:GetDarkerColor(MainColor)),
+		ColorSequenceKeypoint["new"](1, MainColor)
 	});
 
 
@@ -3940,189 +3947,191 @@ function Library:Notify(Text, Time)
 
 	local LeftColor = NotifyOuter["Bar"];
 	LeftColor["BackgroundColor3"] = AccentColor;
-	LeftColor["Size"] = (NotifySettings["BarSize"][NotificationStyle["BarSide"]]) or (udim2_new(0, 3, 1, 2));
+	LeftColor["Size"] = (NotifySettings["BarSize"][NotificationStyle["BarSide"]]) or (UDim2["new"](0, 3, 1, 2));
 	LeftColor["Position"] = NotifySettings["BarPosition"][NotificationStyle["BarSide"]];
 
 
 	NotifyOuter["Parent"] = Library["NotificationArea"];
-	NotifyOuter:TweenSize(udim2_new(0, XSize + 8 + 4, 0, YSize), "Out", "Quad", 0.4, true);
+	NotifyOuter:TweenSize(UDim2["new"](0, XSize + 8 + 4, 0, YSize), "Out", "Quad", 0.4, true);
 
 
-	task_spawn(function()
-		task_wait(Time);
+	coroutine["wrap"](function()
+		task["wait"](Time);
 
-		NotifyOuter:TweenSize(udim2_new(0, 0, 0, YSize), "Out", "Quad", 0.4, true);
+		NotifyOuter:TweenSize(UDim2["new"](0, 0, 0, YSize), "Out", "Quad", 0.4, true);
 
-		task_wait(0.4);
+		task["wait"](0.4);
 
 		NotifyOuter:Destroy();
-	end);
+	end)();
 end;
 
 
-function Library:CreatePopout(Config)
-	if type(Config.Title) ~= 'string' then Config.Title = 'No title' end;
+coroutine["wrap"](function()
+	function Library:CreatePopout(Config)
+		if type(Config.Title) ~= 'string' then Config.Title = 'No title' end;
 
-	if typeof(Config.Position) ~= 'UDim2' then Config.Position = UDim2.fromOffset(175, 50) end;
+		if typeof(Config.Position) ~= 'UDim2' then Config.Position = UDim2.fromOffset(175, 50) end;
 
-	local ScreenGui = Instance.new('ScreenGui');
+		local ScreenGui = Instance.new('ScreenGui');
 
-	ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global;
-	ScreenGui.Parent = CoreGui;
-	ScreenGui.DisplayOrder = (Config.ZIndex or 0) + 19; -- fix clipping with ui
-	
-	--if typeof(Config.Size) ~= 'UDim2' then Config.Size = UDim2.fromOffset(550, 600) end;
+		ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global;
+		ScreenGui.Parent = CoreGui;
+		ScreenGui.DisplayOrder = (Config.ZIndex or 0) + 19; -- fix clipping with ui
+		
+		--if typeof(Config.Size) ~= 'UDim2' then Config.Size = UDim2.fromOffset(550, 600) end;
 
-	if Config.Center then
-		Config.AnchorPoint = Vector2.new(0.5, 0.5);
-		Config.Position = UDim2.fromScale(0.5, 0.5);
-	end;
-
-	local Window = { };
-
-	local Outer = Library:CreateInstance('Frame', {
-		AnchorPoint = Config.AnchorPoint,
-		BackgroundColor3 = Color3.new(0, 0, 0);
-		BorderSizePixel = 0;
-		Position = Config.Position,
-		Size = UDim2.fromOffset(Config.Size.X, Config.Size.Y),
-		Visible = Config.AutoShow;
-		ZIndex = 1;
-		Parent = ScreenGui;
-	});
-
-	Library:MakeDraggableOutline(Outer, 25);
-
-	local Inner = Library:CreateInstance('Frame', {
-		BackgroundColor3 = Library.MainColor;
-		BorderColor3 = Library.AccentColor;
-		BorderMode = Enum.BorderMode.Inset;
-		Position = UDim2.new(0, 1, 0, 1);
-		Size = UDim2.new(1, -2, 1, -2);
-		ZIndex = 1;
-		Parent = Outer;
-	});
-
-	Library:AddToRegistry(Inner, {
-		BackgroundColor3 = 'MainColor';
-		BorderColor3 = 'AccentColor';
-	});
-
-	local WindowLabel = Library:CreateLabel({
-		Position = UDim2.new(0, 0, 0, 0);
-		Size = UDim2.new(1, 0, 0, 25);
-		Text = Config.Title or '';
-		TextXAlignment = Enum.TextXAlignment.Center;
-		ZIndex = 1;
-		Parent = Inner;
-	});
-
-	local VersionLabel = Library:CreateLabel({
-		Position = UDim2.new(0, -8, 0, 0);
-		Size = UDim2.new(1, 0, 0, 25);
-		Text = Config.Version or '';
-		RichText = true;
-		TextXAlignment = Enum.TextXAlignment.Right;
-		ZIndex = 1;
-		Parent = Inner;
-	});
-
-	local MainSectionOuter = Library:CreateInstance('Frame', {
-		BackgroundColor3 = Library.BackgroundColor;
-		BorderColor3 = Library.OutlineColor;
-		Position = UDim2.new(0, 8, 0, 25);
-		Size = UDim2.new(1, -16, 1, -33);
-		ZIndex = 1;
-		Parent = Inner;
-	});
-
-	Library:AddToRegistry(MainSectionOuter, {
-		BackgroundColor3 = 'BackgroundColor';
-		BorderColor3 = 'OutlineColor';
-	});
-
-	local MainSectionInner = Library:CreateInstance('Frame', {
-		BackgroundColor3 = Library.BackgroundColor;
-		BorderColor3 = Color3.new(0, 0, 0);
-		BorderMode = Enum.BorderMode.Inset;
-		Position = UDim2.new(0, 0, 0, 0);
-		Size = UDim2.new(1, 0, 1, 0);
-		ZIndex = 1;
-		Parent = MainSectionOuter;
-	});
-
-	Library:AddToRegistry(MainSectionInner, {
-		BackgroundColor3 = 'BackgroundColor';
-	});
-
-	local BackgroundFrame = Library:CreateInstance('Frame', {
-		BackgroundColor3 = Library.BackgroundColor;--MainColor;
-		BorderColor3 = Library.OutlineColor;
-		Position = UDim2.new(0, 8, 0, 8);
-		Size = UDim2.new(1, -16, 1, -16);
-		ZIndex = 2;
-		Visible = true;
-		Parent = MainSectionInner;
-	});
-
-	local TabContainer = Library:CreateInstance("Frame", {
-		BackgroundTransparency = 1;
-		Parent = BackgroundFrame;
-		Size = UDim2.fromScale(1, 1);
-		Position = UDim2.fromOffset(2, 2);
-	});
-
-	Library:CreateInstance('UIListLayout', {
-		Padding = UDim.new(0, 0);
-		FillDirection = Enum.FillDirection.Vertical;
-		SortOrder = Enum.SortOrder.LayoutOrder;
-		HorizontalAlignment = Enum.HorizontalAlignment.Left;
-		Parent = TabContainer;
-	});
-
-	Library:AddToRegistry(BackgroundFrame, {
-		BackgroundColor3 = 'BackgroundColor';
-		BorderColor3 = 'OutlineColor';
-	});
-
-	Library:AddToRegistry(TabContainer, {
-		BackgroundColor3 = 'MainColor';
-		BorderColor3 = 'OutlineColor';
-	});
-
-	Window.Holder = Outer;
-	Window.Container = TabContainer;
-
-	function Window:Resize()
-		local Size = 0;
-
-		for _, Element in next, TabContainer:GetChildren() do
-			if (not Element:IsA('UIListLayout')) and Element.Visible then
-				Size += Element.AbsoluteSize.Y;
-			end;
+		if Config.Center then
+			Config.AnchorPoint = Vector2.new(0.5, 0.5);
+			Config.Position = UDim2.fromScale(0.5, 0.5);
 		end;
-		Outer.Size = UDim2.fromOffset(Config.Size.X, 16 + Size + (TabContainer.AbsolutePosition.Y - Outer.AbsolutePosition.Y));--(1, 0, 0, 20 + Size + 2 + 2);
-	end;
 
-	function Window:Toggle()
-		Outer.Visible = not Outer.Visible;
-	end;
+		local Window = { };
 
-	function Window:GetSize()
-		return TabContainer.AbsoluteSize;
-	end;
+		local Outer = Library:CreateInstance('Frame', {
+			AnchorPoint = Config.AnchorPoint,
+			BackgroundColor3 = Color3.new(0, 0, 0);
+			BorderSizePixel = 0;
+			Position = Config.Position,
+			Size = UDim2.fromOffset(Config.Size.X, Config.Size.Y),
+			Visible = Config.AutoShow;
+			ZIndex = 1;
+			Parent = ScreenGui;
+		});
 
-	TabContainer:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		task.wait();
+		Library:MakeDraggableOutline(Outer, 25);
+
+		local Inner = Library:CreateInstance('Frame', {
+			BackgroundColor3 = Library.MainColor;
+			BorderColor3 = Library.AccentColor;
+			BorderMode = Enum.BorderMode.Inset;
+			Position = UDim2.new(0, 1, 0, 1);
+			Size = UDim2.new(1, -2, 1, -2);
+			ZIndex = 1;
+			Parent = Outer;
+		});
+
+		Library:AddToRegistry(Inner, {
+			BackgroundColor3 = 'MainColor';
+			BorderColor3 = 'AccentColor';
+		});
+
+		local WindowLabel = Library:CreateLabel({
+			Position = UDim2.new(0, 0, 0, 0);
+			Size = UDim2.new(1, 0, 0, 25);
+			Text = Config.Title or '';
+			TextXAlignment = Enum.TextXAlignment.Center;
+			ZIndex = 1;
+			Parent = Inner;
+		});
+
+		local VersionLabel = Library:CreateLabel({
+			Position = UDim2.new(0, -8, 0, 0);
+			Size = UDim2.new(1, 0, 0, 25);
+			Text = Config.Version or '';
+			RichText = true;
+			TextXAlignment = Enum.TextXAlignment.Right;
+			ZIndex = 1;
+			Parent = Inner;
+		});
+
+		local MainSectionOuter = Library:CreateInstance('Frame', {
+			BackgroundColor3 = Library.BackgroundColor;
+			BorderColor3 = Library.OutlineColor;
+			Position = UDim2.new(0, 8, 0, 25);
+			Size = UDim2.new(1, -16, 1, -33);
+			ZIndex = 1;
+			Parent = Inner;
+		});
+
+		Library:AddToRegistry(MainSectionOuter, {
+			BackgroundColor3 = 'BackgroundColor';
+			BorderColor3 = 'OutlineColor';
+		});
+
+		local MainSectionInner = Library:CreateInstance('Frame', {
+			BackgroundColor3 = Library.BackgroundColor;
+			BorderColor3 = Color3.new(0, 0, 0);
+			BorderMode = Enum.BorderMode.Inset;
+			Position = UDim2.new(0, 0, 0, 0);
+			Size = UDim2.new(1, 0, 1, 0);
+			ZIndex = 1;
+			Parent = MainSectionOuter;
+		});
+
+		Library:AddToRegistry(MainSectionInner, {
+			BackgroundColor3 = 'BackgroundColor';
+		});
+
+		local BackgroundFrame = Library:CreateInstance('Frame', {
+			BackgroundColor3 = Library.BackgroundColor;--MainColor;
+			BorderColor3 = Library.OutlineColor;
+			Position = UDim2.new(0, 8, 0, 8);
+			Size = UDim2.new(1, -16, 1, -16);
+			ZIndex = 2;
+			Visible = true;
+			Parent = MainSectionInner;
+		});
+
+		local TabContainer = Library:CreateInstance("Frame", {
+			BackgroundTransparency = 1;
+			Parent = BackgroundFrame;
+			Size = UDim2.fromScale(1, 1);
+			Position = UDim2.fromOffset(2, 2);
+		});
+
+		Library:CreateInstance('UIListLayout', {
+			Padding = UDim.new(0, 0);
+			FillDirection = Enum.FillDirection.Vertical;
+			SortOrder = Enum.SortOrder.LayoutOrder;
+			HorizontalAlignment = Enum.HorizontalAlignment.Left;
+			Parent = TabContainer;
+		});
+
+		Library:AddToRegistry(BackgroundFrame, {
+			BackgroundColor3 = 'BackgroundColor';
+			BorderColor3 = 'OutlineColor';
+		});
+
+		Library:AddToRegistry(TabContainer, {
+			BackgroundColor3 = 'MainColor';
+			BorderColor3 = 'OutlineColor';
+		});
+
+		Window.Holder = Outer;
+		Window.Container = TabContainer;
+
+		function Window:Resize()
+			local Size = 0;
+
+			for _, Element in next, TabContainer:GetChildren() do
+				if (not Element:IsA('UIListLayout')) and Element.Visible then
+					Size += Element.AbsoluteSize.Y;
+				end;
+			end;
+			Outer.Size = UDim2.fromOffset(Config.Size.X, 16 + Size + (TabContainer.AbsolutePosition.Y - Outer.AbsolutePosition.Y));--(1, 0, 0, 20 + Size + 2 + 2);
+		end;
+
+		function Window:Toggle()
+			Outer.Visible = not Outer.Visible;
+		end;
+
+		function Window:GetSize()
+			return TabContainer.AbsoluteSize;
+		end;
+
+		TabContainer:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			task.wait();
+			Window:Resize();
+		end);
+		
 		Window:Resize();
-	end);
-	
-	Window:Resize();
 
-	setmetatable(Window, BaseGroupbox);
+		setmetatable(Window, BaseGroupbox);
 
-	return Window;
-end;
+		return Window;
+	end;
+end)();
 
 
 
@@ -4203,8 +4212,8 @@ function Library:CreateWindow(...)
 
 	local VersionLabel = Library:CreateLabel({
 		["Name"] = "",
-		["Position"] = udim2_new(0, -8, 0, 0),
-		["Size"] = udim2_new(1, 0, 0, 25),
+		["Position"] = UDim2["new"](0, -8, 0, 0),
+		["Size"] = UDim2["new"](1, 0, 0, 25),
 		["Text"] = (Config["Version"]) or (""),
 		["TextXAlignment"] = Enum["TextXAlignment"]["Right"],
 		["ZIndex"] = 1,
@@ -4326,8 +4335,8 @@ function Library:CreateWindow(...)
 			["Name"] = "",
 			["BackgroundColor3"] = Library["AccentColor"];
 			["BorderSizePixel"] = 0;
-			["Size"] = udim2_new(1, 0, 0, 2);
-			["Position"] = udim2_new(0, 0, 0, 0);
+			["Size"] = UDim2["new"](1, 0, 0, 2);
+			["Position"] = UDim2["new"](0, 0, 0, 0);
 			["ZIndex"] = 4;
 			["Visible"] = false;
 			["Parent"] = TabButton;
@@ -4802,11 +4811,11 @@ function Library:CreateWindow(...)
 
 		if (Toggled) then
 			Outer["Visible"] = true;
-			task_spawn(function()
+			coroutine["wrap"](function()
 				local State = InputService["MouseIconEnabled"];
 				local Cursor = Library:CreateDrawing("Image", {
 					["Data"] = Icons["Cursor"],
-					["Size"] = vector2_new(24, 24),
+					["Size"] = Vector2["new"](24, 24),
 					["Color"] = Library["AccentColor"],
 					["ZIndex"] = 1068,
 					["Visible"] = true
@@ -4823,7 +4832,7 @@ function Library:CreateWindow(...)
 				InputService["MouseIconEnabled"] = State;
 				Cursor["Visible"] = false;
 				Cursor:Destroy();
-			end);
+			end)();
 		end;
 
 		if (not Config.DontFade) then
@@ -4889,18 +4898,27 @@ function Library:CreateWindow(...)
 	return Window;
 end;
 
-local function OnPlayerChange()
-	local PlayerList = GetPlayersString();
+coroutine["wrap"](function()
+	local function OnPlayerChange()
+		local PlayerList = GetPlayersString();
 
-	for _, Value in next, Options do
-		if Value.Type == 'Dropdown' and Value.SpecialType == 'Player' then
+		for _, Value in next, Options do
+			if (Value["Type"] ~= "Dropdown") then
+				continue;
+			end;
+
+			if (Value["SpecialType"] ~= "Player") then
+				continue;
+			end;
+
 			Value:SetValues(PlayerList);
 		end;
 	end;
-end;
 
-Players.PlayerAdded:Connect(OnPlayerChange);
-Players.PlayerRemoving:Connect(OnPlayerChange);
+	Library:CreateConnection(Players["PlayerAdded"], OnPlayerChange);
+	Library:CreateConnection(Players["PlayerRemoving"], OnPlayerChange);
+end)();
 
-getgenv().Library = Library
+
+getgenv()["Library"] = Library;
 return Library;
