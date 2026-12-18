@@ -4832,7 +4832,28 @@ function Library:CreateWindow(...)
 				Cursor["Visible"] = false;
 				Cursor:Destroy();
 			end)();
+
+
+			coroutine["wrap"](function()
+				for _, Option in next, Options do
+					local Type = Option["Type"];
+					if (Type ~= "Dropdown") or (Type ~= "ColorPicker") then
+						continue;
+					end;
+
+					if (Type == "Dropdown") then
+						coroutine["wrap"](function()
+							Option:CloseDropdown();
+						end)();
+					elseif (Type == "ColorPicker") then -- here
+						coroutine["wrap"](function()
+							Option:Hide();
+						end)();
+					end;
+				end;
+			end)();
 		end;
+
 
 		if (not Config.DontFade) then
 			Outer.Parent = ScreenGui;
