@@ -6,6 +6,8 @@ end;
 -- // ( Variables )
 local ThemeManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Addons/ThemeManager.luau"))();
 local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/clonefunction/LinoriaModded/refs/heads/main/Addons/SaveManager.luau"))();
+local Hui = cloneref(gethui());
+local Lighting = cloneref(game:GetService("Lighting"));
 local SettingsManager = {};
 
 
