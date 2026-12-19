@@ -3059,6 +3059,7 @@ do
 		end;
 
 		local Blanks = { };
+		local Callbacks = {};
 		local Dropdown = {
 			Illegal = Info.Illegal;
 			Values = Info.Values;
@@ -3066,9 +3067,13 @@ do
 			Multi = Info.Multi;
 			Type = 'Dropdown';
 			SpecialType = Info.SpecialType; -- can be either 'Player' or 'Team'
-			Callback = Info.Callback or function(Value) end;
+			Callback = Info.Callback,
 			Idx = Idx;
 		};
+
+		if (typeof(Info["Callback"]) == "function") then
+			table["insert"](Callbacks, Callback);
+		end;
 
 		local Groupbox = self;
 		local Container = Groupbox.Container;
@@ -3360,8 +3365,14 @@ do
 							Table:UpdateButton();
 							Dropdown:Display();
 
-							Library:SafeCallback(Dropdown.Callback, Dropdown.Value);
-							Library:SafeCallback(Dropdown.Changed, Dropdown.Value);
+							local Value = Dropdown["Value"];
+							for Idx = 1, rawlen(Callbacks) do
+								coroutine["wrap"](function()
+									Library:SafeCallback(Idx, Value);
+								end)();
+							end;
+
+							Library:SafeCallback(Dropdown["Changed"], Value);
 
 							Library:AttemptSave();
 						end;
@@ -4853,7 +4864,6 @@ function Library:CreateWindow(...)
 				end;
 			end)();
 		end;
-
 
 		if (not Config.DontFade) then
 			Outer.Parent = ScreenGui;
