@@ -42,7 +42,8 @@ do
 		["Transparency"] = "https://raw.githubusercontent.com/clonefunction/LinoriaModded/main/Assets/Transparency.png",
 		["Checkers"] = "https://raw.githubusercontent.com/clonefunction/LinoriaModded/main/Assets/Checkers.png",
 		["DotCursor"] = "https://raw.githubusercontent.com/clonefunction/LinoriaModded/main/Assets/DotCursor.png",
-		["DropdownArrow"] = "https://raw.githubusercontent.com/clonefunction/LinoriaModded/main/Assets/DropdownArrow.png"
+		["DropdownArrow"] = "https://raw.githubusercontent.com/clonefunction/LinoriaModded/main/Assets/DropdownArrow.png",
+		["Scroll-middle"] = "https://raw.githubusercontent.com/clonefunction/LinoriaModded/main/Assets/Scroll-middle.png"
 	};
 
 
@@ -3213,8 +3214,8 @@ do
 			ZIndex = 21;
 			Parent = ListInner;
 
-			TopImage = 'rbxasset://textures/ui/Scroll/scroll-middle.png',
-			BottomImage = 'rbxasset://textures/ui/Scroll/scroll-middle.png',
+			TopImage = Icons["Scroll-middle"],
+			BottomImage = Icons["Scroll-middle"],
 
 			ScrollBarThickness = 3,
 			ScrollBarImageColor3 = Library.AccentColor,
