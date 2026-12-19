@@ -3416,8 +3416,8 @@ do
 		end;
 
 		function Dropdown:OnChanged(Func)
-			Dropdown.Changed = Func;
-			Func(Dropdown.Value);
+			table["insert"](Callbacks, Func);
+			Func(Dropdown["Value"]);
 		end;
 
 		function Dropdown:SetValue(Val)
