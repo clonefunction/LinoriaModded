@@ -3060,7 +3060,6 @@ do
 		end;
 
 		local Blanks = { };
-		local Callbacks = {};
 		local Dropdown = {
 			Illegal = Info.Illegal;
 			Values = Info.Values;
@@ -3068,13 +3067,10 @@ do
 			Multi = Info.Multi;
 			Type = 'Dropdown';
 			SpecialType = Info.SpecialType; -- can be either 'Player' or 'Team'
-			Callback = Info.Callback,
+			Callback = Info.Callback or function(Value) end,
 			Idx = Idx;
 		};
 
-		if (typeof(Info["Callback"]) == "function") then
-			table["insert"](Callbacks, Callback);
-		end;
 
 		local Groupbox = self;
 		local Container = Groupbox.Container;
@@ -3366,11 +3362,7 @@ do
 							Table:UpdateButton();
 							Dropdown:Display();
 
-							local Value = Dropdown["Value"];
-							for Idx = 1, rawlen(Callbacks) do
-								coroutine["wrap"](Callbacks[Idx])(Value);
-							end;
-
+							Library:SafeCallback(Dropdown.Callback, Dropdown.Value);
 							Library:SafeCallback(Dropdown["Changed"], Value);
 
 							Library:AttemptSave();
@@ -3415,8 +3407,8 @@ do
 		end;
 
 		function Dropdown:OnChanged(Func)
-			table["insert"](Callbacks, Func);
-			Func(Dropdown["Value"]);
+			Dropdown.Changed = Func;
+			Func(Dropdown.Value);
 		end;
 
 		function Dropdown:SetValue(Val)
@@ -3444,11 +3436,7 @@ do
 
 			Dropdown:BuildDropdownList();
 
-			local Value = Dropdown["Value"];
-			for Idx = 1, rawlen(Callbacks) do
-				coroutine["wrap"](Callbacks[Idx])(Value);
-			end;
-
+			Library:SafeCallback(Dropdown.Callback, Dropdown.Value);
 			Library:SafeCallback(Dropdown.Changed, Dropdown.Value);
 		end;
 
