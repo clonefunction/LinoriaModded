@@ -3368,9 +3368,7 @@ do
 
 							local Value = Dropdown["Value"];
 							for Idx = 1, rawlen(Callbacks) do
-								coroutine["wrap"](function()
-									Library:SafeCallback(Callbacks[Idx], Value);
-								end)();
+								coroutine["wrap"](Callbacks[Idx])(Value);
 							end;
 
 							Library:SafeCallback(Dropdown["Changed"], Value);
@@ -3448,11 +3446,8 @@ do
 
 			local Value = Dropdown["Value"];
 			for Idx = 1, rawlen(Callbacks) do
-				coroutine["wrap"](function()
-					Library:SafeCallback(Callbacks[Idx], Value);
-				end)();
+				coroutine["wrap"](Callbacks[Idx])(Value);
 			end;
-
 
 			Library:SafeCallback(Dropdown.Changed, Dropdown.Value);
 		end;
