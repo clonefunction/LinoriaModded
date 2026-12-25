@@ -13,7 +13,7 @@ local InputTouch =  Enum["UserInputType"]["Touch"];
 local Players = cloneref(game:GetService("Players"));
 local Teams = cloneref(game:GetService("Teams"));
 local LocalPlayer = Players["LocalPlayer"];
-local Mouse = LocalPlayer:GetMouse();
+local Mouse = cloneref(LocalPlayer):GetMouse();
 
 
 local RunService = cloneref(game:GetService("RunService"));
